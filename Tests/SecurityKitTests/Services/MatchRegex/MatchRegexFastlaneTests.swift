@@ -8,8 +8,8 @@ import Testing
 struct MatchRegexFastlaneProfilesTests {
     private let sut: any MatchRegex = MatchRegexFactory.make(regexType: .fastlane)
 
-    @Test("given_fastlane_profiles_pattern_when_compiled_then_valid_regex")
-    func patternIsCompileable() throws {
+    @Test
+    func `given fastlane profiles pattern when compiled then valid regex`() throws {
         let pattern = sut.profiles(
             type: .appstore,
             appName: "MyApp",
@@ -24,7 +24,6 @@ struct MatchRegexFastlaneProfilesTests {
     /// — the `.*` before AppName is permissive enough to allow a nested folder, and
     /// `[^/]*` after AppName allows arbitrary filename suffixes.
     @Test(
-        "fastlane profiles pattern: positive and negative path matching (teamID: nil)",
         arguments: [
             ("/match/profiles/AppStore/MyApp.mobileprovision", true, "direct filename match"),
             (
@@ -38,7 +37,11 @@ struct MatchRegexFastlaneProfilesTests {
             ("/match/profiles/AppStore/MyApp.cer", false, "wrong extension")
         ]
     )
-    func fastlaneProfilesMatching(path: String, expected: Bool, _ label: String) {
+    func `fastlane profiles pattern: positive and negative path matching (teamID: nil)`(
+        path: String,
+        expected: Bool,
+        _ label: String
+    ) {
         let pattern = sut.profiles(
             type: .appstore,
             appName: "MyApp",
@@ -55,8 +58,8 @@ struct MatchRegexFastlaneProfilesTests {
 struct MatchRegexFastlaneCertsTests {
     private let sut: any MatchRegex = MatchRegexFactory.make(regexType: .fastlane)
 
-    @Test("given_fastlane_certs_pattern_when_compiled_then_valid_regex")
-    func patternIsCompileable() throws {
+    @Test
+    func `given fastlane certs pattern when compiled then valid regex`() throws {
         let pattern = sut.certs(
             type: .appstore,
             platforms: [.iOS],
@@ -95,10 +98,9 @@ struct MatchRegexFastlaneCertsTests {
     ]
 
     @Test(
-        "fastlane certs pattern: smoke matches for each cert type (teamID: nil)",
         arguments: cases
     )
-    func fastlaneCertsMatching(testCase: FastlaneCertCase) {
+    func `fastlane certs pattern: smoke matches for each cert type (teamID: nil)`(testCase: FastlaneCertCase) {
         let pattern = sut.certs(
             type: testCase.type,
             platforms: testCase.platforms,
@@ -123,13 +125,12 @@ struct MatchRegexTeamIDTests {
     // accidentally accept paths under a different team ID.
 
     @Test(
-        "teamID nil: profile pattern accepts any prefix",
         arguments: [
             MatchRegexFactory.MatchRegexType.default,
             .fastlane
         ]
     )
-    func nilTeamIDAcceptsAnyPrefixForProfiles(flavor: MatchRegexFactory.MatchRegexType) {
+    func `teamID nil: profile pattern accepts any prefix`(flavor: MatchRegexFactory.MatchRegexType) {
         let sut = MatchRegexFactory.make(regexType: flavor)
         let pattern = sut.profiles(
             type: .appstore,
@@ -144,13 +145,12 @@ struct MatchRegexTeamIDTests {
     }
 
     @Test(
-        "teamID nil: cert pattern accepts any prefix",
         arguments: [
             MatchRegexFactory.MatchRegexType.default,
             .fastlane
         ]
     )
-    func nilTeamIDAcceptsAnyPrefixForCerts(flavor: MatchRegexFactory.MatchRegexType) {
+    func `teamID nil: cert pattern accepts any prefix`(flavor: MatchRegexFactory.MatchRegexType) {
         let sut = MatchRegexFactory.make(regexType: flavor)
         let pattern = sut.certs(
             type: .appstore,
@@ -166,8 +166,8 @@ struct MatchRegexTeamIDTests {
 
 @Suite("MatchRegexFactory")
 struct MatchRegexFactoryTests {
-    @Test("given_no_argument_when_make_then_returns_default_flavour")
-    func defaultFactoryArgumentReturnsDefault() {
+    @Test
+    func `given no argument when make then returns default flavour`() {
         // The default layout requires the file to live directly under
         // <Type>/<AppName>/ (slash-bounded), whereas fastlane allows an arbitrary
         // nested prefix before the appName. Use that asymmetry to distinguish.
@@ -181,8 +181,8 @@ struct MatchRegexFactoryTests {
         #expect(!pattern.contains(".*MyApp"))
     }
 
-    @Test("given_fastlane_when_make_then_returns_fastlane_flavour")
-    func fastlaneFactoryArgumentReturnsFastlane() {
+    @Test
+    func `given fastlane when make then returns fastlane flavour`() {
         let pattern = MatchRegexFactory.make(regexType: .fastlane)
             .profiles(
                 type: .appstore,
@@ -194,8 +194,8 @@ struct MatchRegexFactoryTests {
         #expect(!pattern.contains("/MyApp/"))
     }
 
-    @Test("given_each_regex_type_when_iterated_then_factory_returns_distinct_profile_patterns")
-    func allRegexTypesHaveDistinctProfilePatterns() {
+    @Test
+    func `given each regex type when iterated then factory returns distinct profile patterns`() {
         // Sanity check: every case in `MatchRegexType` produces a profile pattern
         // distinct from the others. Guards against a future case being added
         // without a `switch` branch in `make(...)`.
@@ -221,10 +221,9 @@ struct MatchRegexParityTests {
     /// default and fastlane match. The two `certs(type:platforms:teamID:formats:)`
     /// implementations are duplicated in source; this guard catches accidental divergence.
     @Test(
-        "default and fastlane produce identical certs patterns",
         arguments: MatchCertType.allCases
     )
-    func defaultAndFastlaneCertsAreIdentical(type: MatchCertType) {
+    func `default and fastlane produce identical certs patterns`(type: MatchCertType) {
         let defaultPattern = MatchRegexFactory.make(regexType: .default).certs(
             type: type,
             platforms: [.iOS],
@@ -241,10 +240,9 @@ struct MatchRegexParityTests {
     }
 
     @Test(
-        "default and fastlane produce identical certs patterns with a teamID set",
         arguments: MatchCertType.allCases
     )
-    func defaultAndFastlaneCertsAreIdenticalWithTeamID(type: MatchCertType) {
+    func `default and fastlane produce identical certs patterns with a teamID set`(type: MatchCertType) {
         let defaultPattern = MatchRegexFactory.make(regexType: .default).certs(
             type: type,
             platforms: [.iOS],
@@ -271,8 +269,8 @@ struct MatchRegexEdgeCaseTests {
     // future escape fix is intentional (it will break these assertions and we'll
     // know to update them) instead of accidental.
 
-    @Test("dots in app name are treated as regex any-char and over-match")
-    func dotsInAppNameOverMatch() {
+    @Test
+    func `dots in app name are treated as regex any-char and over-match`() {
         // `appName = "App.Name"` is interpolated as `/App.Name/`. The `.` is a
         // regex any-char — so a path with `/AppXName/` between the type and the
         // profile file would (incorrectly) match too.
@@ -289,8 +287,8 @@ struct MatchRegexEdgeCaseTests {
         #expect(bogusMatch.matches(regex: pattern), "dot is currently NOT escaped — bogus path matches")
     }
 
-    @Test("parentheses in app name form a regex capture group and do not match the literal path")
-    func parenthesesInAppNameDoNotMatchLiteralPath() {
+    @Test
+    func `parentheses in app name form a regex capture group and do not match the literal path`() {
         // `appName = "App(Group)"` interpolates `App(Group)` into the pattern.
         // In regex syntax `(Group)` is a capturing group that matches "Group" (no parens),
         // so the pattern looks for `AppGroup/` in the S3 key, NOT `App(Group)/`.
@@ -306,8 +304,8 @@ struct MatchRegexEdgeCaseTests {
         #expect(!path.matches(regex: pattern))
     }
 
-    @Test("unbalanced regex metacharacters in app name produce an invalid pattern")
-    func unbalancedBracketInAppNameInvalidatesPattern() {
+    @Test
+    func `unbalanced regex metacharacters in app name produce an invalid pattern`() {
         // `appName = "App["` interpolates an unterminated character class into
         // the pattern. NSRegularExpression should refuse to compile it.
         let pattern = MatchRegexFactory.make(regexType: .default)
@@ -322,8 +320,8 @@ struct MatchRegexEdgeCaseTests {
         }
     }
 
-    @Test("dots in teamID are treated as regex any-char and over-match")
-    func dotsInTeamIDOverMatch() {
+    @Test
+    func `dots in teamID are treated as regex any-char and over-match`() {
         // Same caveat as appName: a `teamID` with a `.` over-matches. Worth
         // pinning because team IDs sometimes carry punctuation in practice.
         let pattern = MatchRegexFactory.make(regexType: .default)

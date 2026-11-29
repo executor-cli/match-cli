@@ -40,7 +40,7 @@ private final class BundleArtifactsExporterStub: BundleArtifactsExporter, @unche
 
 struct MatchSourceAppleDeveloperAPITests {
     @Test
-    func given_appstore_type_when_distribution_kinds_then_only_distribution() {
+    func `given appstore type when distribution kinds then only distribution`() {
         // GIVEN / WHEN
         let kinds = MatchSourceAppleDeveloperAPI.distributionKinds(for: .appstore)
 
@@ -49,7 +49,7 @@ struct MatchSourceAppleDeveloperAPITests {
     }
 
     @Test
-    func given_development_type_when_distribution_kinds_then_only_development() {
+    func `given development type when distribution kinds then only development`() {
         // GIVEN / WHEN
         let kinds = MatchSourceAppleDeveloperAPI.distributionKinds(for: .development)
 
@@ -58,13 +58,13 @@ struct MatchSourceAppleDeveloperAPITests {
     }
 
     @Test
-    func given_notary_type_when_distribution_kinds_then_distribution() {
+    func `given notary type when distribution kinds then distribution`() {
         // GIVEN / WHEN / THEN
         #expect(MatchSourceAppleDeveloperAPI.distributionKinds(for: .notary) == [.distribution])
     }
 
     @Test
-    func given_exporter_returning_profile_urls_when_fetch_profiles_then_returns_paths() async throws {
+    func `given exporter returning profile urls when fetch profiles then returns paths`() async throws {
         // GIVEN
         let exporter = BundleArtifactsExporterStub()
         let directory = try AbsolutePath(validating: "/tmp/asc-test")
@@ -99,7 +99,7 @@ struct MatchSourceAppleDeveloperAPITests {
     }
 
     @Test
-    func given_empty_profile_files_when_fetch_profiles_then_throws_emptyFile() async throws {
+    func `given empty profile files when fetch profiles then throws empty file`() async throws {
         // GIVEN
         let exporter = BundleArtifactsExporterStub() // default returnSummary has empty arrays
         let sut = MatchSourceAppleDeveloperAPI(
@@ -120,7 +120,7 @@ struct MatchSourceAppleDeveloperAPITests {
     }
 
     @Test
-    func given_no_appName_when_fetch_certificates_then_throws_security_error() async throws {
+    func `given no app name when fetch certificates then throws security error`() async throws {
         // GIVEN
         let sut = MatchSourceAppleDeveloperAPI(
             exporter: BundleArtifactsExporterStub(),
@@ -141,7 +141,7 @@ struct MatchSourceAppleDeveloperAPITests {
     }
 
     @Test
-    func given_exporter_returning_cert_urls_when_fetch_certificates_then_returns_paths() async throws {
+    func `given exporter returning cert urls when fetch certificates then returns paths`() async throws {
         // GIVEN
         let exporter = BundleArtifactsExporterStub()
         let directory = try AbsolutePath(validating: "/tmp/asc-test")

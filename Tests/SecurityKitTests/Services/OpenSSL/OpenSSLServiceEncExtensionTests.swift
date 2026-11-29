@@ -13,8 +13,8 @@ struct OpenSSLServiceEncExtensionTests {
         verbose: false
     )
 
-    @Test("given_cer_fixture_when_extract_common_name_then_returns_subject_cn")
-    func extractCommonNameFromCer() async throws {
+    @Test
+    func `given cer fixture when extract common name then returns subject cn`() async throws {
 #if !os(Linux)
         // GIVEN
         let fixture = try makeCerFixture(commonName: "OpenSSL Service Test CN - Cer")
@@ -28,8 +28,8 @@ struct OpenSSLServiceEncExtensionTests {
 #endif
     }
 
-    @Test("given_p12_fixture_when_extract_common_name_then_returns_subject_cn")
-    func extractCommonNameFromP12() async throws {
+    @Test
+    func `given p 12 fixture when extract common name then returns subject cn`() async throws {
 #if !os(Linux)
         // GIVEN
         let fixture = try makeP12Fixture(
@@ -46,8 +46,8 @@ struct OpenSSLServiceEncExtensionTests {
 #endif
     }
 
-    @Test("given_arbitrary_file_when_encrypt_then_decrypt_then_roundtrip_preserves_bytes")
-    func encryptDecryptRoundtrip() async throws {
+    @Test
+    func `given arbitrary file when encrypt then decrypt then roundtrip preserves bytes`() async throws {
 #if !os(Linux)
         // GIVEN
         let directory = FileManager.default.temporaryDirectory
@@ -76,8 +76,8 @@ struct OpenSSLServiceEncExtensionTests {
 
     // MARK: - Argument-assembly unit tests (mock-backed, run on every platform)
 
-    @Test("encryptFile assembles aes-256-cbc pbkdf2 args with .enc sibling output")
-    func encryptFile_passesExpectedArgumentsToOpenSSL() async throws {
+    @Test
+    func `encryptFile assembles aes-256-cbc pbkdf2 args with .enc sibling output`() async throws {
         // GIVEN
         let openSSLCommand = OpenSSLCommandMock()
         let sut = SecurityKitFactory.makeOpenSSLServiceEncExtension(
@@ -107,8 +107,9 @@ struct OpenSSLServiceEncExtensionTests {
         #expect(arguments.contains("pass:rotate-me"))
     }
 
-    @Test("decryptFile assembles aes-256-cbc decrypt args writing back to extension-stripped path")
-    func decryptFile_passesExpectedArgumentsToOpenSSL() async throws {
+    @Test
+    func `decryptFile assembles aes-256-cbc decrypt args writing back to extension-stripped path`(
+    ) async throws {
         // GIVEN
         let openSSLCommand = OpenSSLCommandMock()
         let sut = SecurityKitFactory.makeOpenSSLServiceEncExtension(
@@ -136,8 +137,8 @@ struct OpenSSLServiceEncExtensionTests {
         #expect(arguments.contains("pass:rotate-me"))
     }
 
-    @Test("decryptFile rejects a path whose extension is not .enc")
-    func decryptFile_givenNonEncExtension_shouldThrow() async throws {
+    @Test
+    func `decryptFile rejects a path whose extension is not .enc`() async throws {
         // GIVEN
         let openSSLCommand = OpenSSLCommandMock()
         let sut = SecurityKitFactory.makeOpenSSLServiceEncExtension(
@@ -154,8 +155,8 @@ struct OpenSSLServiceEncExtensionTests {
         #expect(openSSLCommand.runOpenSSLUsingCallsCount == 0)
     }
 
-    @Test("extractCommonName(fromCer:) forwards the propagated error when openssl fails")
-    func extractCommonNameFromCer_whenOpenSSLThrows_propagatesError() async throws {
+    @Test
+    func `extractCommonName(fromCer:) forwards the propagated error when openssl fails`() async throws {
         // GIVEN
         let openSSLCommand = OpenSSLCommandMock()
         openSSLCommand.runOpenSSLUsingThrowableError = SecurityError.canNotReadNameFromPEM
@@ -172,8 +173,8 @@ struct OpenSSLServiceEncExtensionTests {
         }
     }
 
-    @Test("extractCommonName(fromP12:) forwards the propagated error when openssl fails")
-    func extractCommonNameFromP12_whenOpenSSLThrows_propagatesError() async throws {
+    @Test
+    func `extractCommonName(fromP12:) forwards the propagated error when openssl fails`() async throws {
         // GIVEN
         let openSSLCommand = OpenSSLCommandMock()
         openSSLCommand.runOpenSSLUsingThrowableError = SecurityError.canNotReadNameFromPEM

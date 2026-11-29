@@ -3,7 +3,7 @@ import Testing
 
 struct MarkdownServiceTests {
     @Test
-    func makeText_appendsRawStringVerbatim() {
+    func `make text appends raw string verbatim`() {
         let result = MarkdownService.Factory.makeDefault()
             .makeText("| File | Change |\n|---|---|\n")
             .build()
@@ -12,7 +12,7 @@ struct MarkdownServiceTests {
     }
 
     @Test
-    func makeText_composesWithOtherBuilders() {
+    func `make text composes with other builders`() {
         let result = MarkdownService.Factory.makeDefault()
             .makeTitle("Title", type: .title2)
             .makeLineBreak(count: 1)

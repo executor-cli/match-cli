@@ -4,8 +4,8 @@ import Testing
 
 @Suite("CommandRunner.Command.redactedCommandLine")
 struct CommandRunnerRedactionTests {
-    @Test("given_keychain_password_after_dash_p_when_redacted_then_password_is_masked")
-    func keychainPassword_isMasked() {
+    @Test
+    func `given keychain password after dash p when redacted then password is masked`() {
         let command = CommandRunner.Command(
             "/usr/bin/security",
             arguments: ["unlock-keychain", "-p", "s3cr$t pw", "/tmp/Build.keychain-db"]
@@ -15,8 +15,8 @@ struct CommandRunnerRedactionTests {
             .redactedCommandLine == "/usr/bin/security unlock-keychain -p *** /tmp/Build.keychain-db")
     }
 
-    @Test("given_p12_password_after_dash_P_when_redacted_then_password_is_masked")
-    func p12Password_isMasked() {
+    @Test
+    func `given p 12 password after dash P when redacted then password is masked`() {
         let command = CommandRunner.Command(
             "/usr/bin/security",
             arguments: ["import", "/tmp/cert.p12", "-k", "/tmp/Build.keychain-db", "-P", "p12pw", "-A"]
@@ -28,8 +28,8 @@ struct CommandRunnerRedactionTests {
         )
     }
 
-    @Test("given_generic_password_after_dash_w_when_redacted_then_password_is_masked")
-    func genericPassword_isMasked() {
+    @Test
+    func `given generic password after dash w when redacted then password is masked`() {
         let command = CommandRunner.Command(
             "/usr/bin/security",
             arguments: ["add-generic-password", "-a", "ci", "-s", "test", "-w", "supersecret"]
@@ -38,8 +38,8 @@ struct CommandRunnerRedactionTests {
         #expect(command.redactedCommandLine == "/usr/bin/security add-generic-password -a ci -s test -w ***")
     }
 
-    @Test("given_set_key_partition_list_when_redacted_then_dash_k_password_is_masked")
-    func partitionListPassword_isMasked() {
+    @Test
+    func `given set key partition list when redacted then dash k password is masked`() {
         let command = CommandRunner.Command(
             "/usr/bin/security",
             arguments: [
@@ -59,8 +59,8 @@ struct CommandRunnerRedactionTests {
         )
     }
 
-    @Test("given_openssl_pass_argument_when_redacted_then_password_is_masked")
-    func opensslPass_isMasked() {
+    @Test
+    func `given openssl pass argument when redacted then password is masked`() {
         let command = CommandRunner.Command(
             "/usr/bin/openssl",
             arguments: ["enc", "-aes-256-cbc", "-pass", "pass:rotate-me", "-in", "/tmp/a"]
@@ -69,8 +69,8 @@ struct CommandRunnerRedactionTests {
         #expect(command.redactedCommandLine == "/usr/bin/openssl enc -aes-256-cbc -pass pass:*** -in /tmp/a")
     }
 
-    @Test("given_command_without_secrets_when_redacted_then_it_is_unchanged")
-    func commandWithoutSecrets_isUnchanged() {
+    @Test
+    func `given command without secrets when redacted then it is unchanged`() {
         let command = CommandRunner.Command(
             "/usr/bin/security",
             arguments: ["find-identity", "-p", "basic", "/tmp/Build.keychain-db"]

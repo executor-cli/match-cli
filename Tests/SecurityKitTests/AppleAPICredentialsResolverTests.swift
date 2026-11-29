@@ -14,7 +14,7 @@ struct AppleAPICredentialsResolverTests {
     }
 
     @Test
-    func given_gitlab_env_when_resolve_then_base64_key_is_decoded() throws {
+    func `given gitlab env when resolve then base 64 key is decoded`() throws {
         // GIVEN
         let env = [
             "APP_STORE_CONNECT_API_KEY_ISSUER_ID": "gitlab-issuer",
@@ -33,7 +33,7 @@ struct AppleAPICredentialsResolverTests {
     }
 
     @Test
-    func given_gitlab_env_without_base64_flag_when_resolve_then_defaults_to_decoding() throws {
+    func `given gitlab env without base 64 flag when resolve then defaults to decoding`() throws {
         // GIVEN
         let env = [
             "APP_STORE_CONNECT_API_KEY_ISSUER_ID": "issuer",
@@ -49,7 +49,7 @@ struct AppleAPICredentialsResolverTests {
     }
 
     @Test
-    func given_gitlab_env_with_base64_flag_false_when_resolve_then_key_is_passed_through() throws {
+    func `given gitlab env with base 64 flag false when resolve then key is passed through`() throws {
         // GIVEN
         let env = [
             "APP_STORE_CONNECT_API_KEY_ISSUER_ID": "issuer",
@@ -66,7 +66,7 @@ struct AppleAPICredentialsResolverTests {
     }
 
     @Test
-    func given_legacy_env_when_resolve_then_pem_passed_through() throws {
+    func `given legacy env when resolve then pem passed through`() throws {
         // GIVEN
         let env = [
             "APP_STORE_CONNECT_ISSUER_ID": "legacy-issuer",
@@ -84,7 +84,7 @@ struct AppleAPICredentialsResolverTests {
     }
 
     @Test
-    func given_pem_override_when_resolve_then_returned_as_raw_pem() throws {
+    func `given pem override when resolve then returned as raw pem`() throws {
         // GIVEN
         let env = [
             "APP_STORE_CONNECT_API_KEY_ISSUER_ID": "gitlab",
@@ -107,7 +107,7 @@ struct AppleAPICredentialsResolverTests {
     }
 
     @Test
-    func given_base64_override_when_resolve_then_auto_decoded_to_pem() throws {
+    func `given base 64 override when resolve then auto decoded to pem`() throws {
         // GIVEN
         let env: [String: String] = [:]
 
@@ -124,7 +124,7 @@ struct AppleAPICredentialsResolverTests {
     }
 
     @Test
-    func given_invalid_override_when_resolve_then_throws_invalidBase64PrivateKey() throws {
+    func `given invalid override when resolve then throws invalid base 64 private key`() throws {
         // GIVEN
         let env: [String: String] = [:]
 
@@ -140,7 +140,7 @@ struct AppleAPICredentialsResolverTests {
     }
 
     @Test
-    func given_both_envs_when_resolve_then_gitlab_takes_precedence() throws {
+    func `given both envs when resolve then gitlab takes precedence`() throws {
         // GIVEN
         let env = [
             "APP_STORE_CONNECT_API_KEY_ISSUER_ID": "gitlab",
@@ -161,7 +161,7 @@ struct AppleAPICredentialsResolverTests {
     }
 
     @Test
-    func given_missing_issuer_id_when_resolve_then_throws() throws {
+    func `given missing issuer id when resolve then throws`() throws {
         // GIVEN
         let env: [String: String] = [
             "APP_STORE_CONNECT_API_KEY_KEY_ID": "k",
@@ -175,7 +175,7 @@ struct AppleAPICredentialsResolverTests {
     }
 
     @Test
-    func given_missing_key_id_when_resolve_then_throws() throws {
+    func `given missing key id when resolve then throws`() throws {
         // GIVEN
         let env: [String: String] = [
             "APP_STORE_CONNECT_API_KEY_ISSUER_ID": "i",
@@ -189,7 +189,7 @@ struct AppleAPICredentialsResolverTests {
     }
 
     @Test
-    func given_missing_private_key_when_resolve_then_throws() throws {
+    func `given missing private key when resolve then throws`() throws {
         // GIVEN
         let env: [String: String] = [
             "APP_STORE_CONNECT_API_KEY_ISSUER_ID": "i",
@@ -203,7 +203,7 @@ struct AppleAPICredentialsResolverTests {
     }
 
     @Test
-    func given_invalid_base64_when_resolve_then_throws_invalidBase64PrivateKey() throws {
+    func `given invalid base 64 when resolve then throws invalid base 64 private key`() throws {
         // GIVEN
         let env: [String: String] = [
             "APP_STORE_CONNECT_API_KEY_ISSUER_ID": "i",
@@ -219,7 +219,7 @@ struct AppleAPICredentialsResolverTests {
     }
 
     @Test
-    func given_empty_string_in_env_when_resolve_then_treated_as_unset() throws {
+    func `given empty string in env when resolve then treated as unset`() throws {
         // GIVEN
         let env = [
             "APP_STORE_CONNECT_API_KEY_ISSUER_ID": "",

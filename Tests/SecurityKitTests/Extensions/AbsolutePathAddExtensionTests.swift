@@ -17,7 +17,7 @@ struct AbsolutePathAddExtensionTests {
     }
 
     @Test
-    func removeExtension_givenMatchingExtension_shouldStripIt() throws {
+    func `remove extension given matching extension should strip it`() throws {
         // GIVEN
         let path: AbsolutePath = try AbsolutePath(validating: "/path/to/file.enc")
 
@@ -29,7 +29,7 @@ struct AbsolutePathAddExtensionTests {
     }
 
     @Test
-    func removeExtension_givenPathWithoutExtension_shouldThrowNotFoundExtension() throws {
+    func `remove extension given path without extension should throw not found extension`() throws {
         // GIVEN
         let path: AbsolutePath = try AbsolutePath(validating: "/path/to/file")
 
@@ -40,7 +40,7 @@ struct AbsolutePathAddExtensionTests {
     }
 
     @Test
-    func removeExtension_givenMismatchedExtension_shouldThrowExtensionNotEqual() throws {
+    func `remove extension given mismatched extension should throw extension not equal`() throws {
         // GIVEN
         let path: AbsolutePath = try AbsolutePath(validating: "/path/to/file.txt")
 

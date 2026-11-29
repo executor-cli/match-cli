@@ -6,8 +6,8 @@ import Testing
 struct FileManagerPathForCLITests {
     private let fileManager = FileManager.default
 
-    @Test("returns a path for a CLI guaranteed to exist on macOS")
-    func returnsPathForKnownBinary() throws {
+    @Test
+    func `returns a path for a CLI guaranteed to exist on macOS`() throws {
         // GIVEN
         let name = "ls"
 
@@ -20,8 +20,8 @@ struct FileManagerPathForCLITests {
         #expect(resolved.hasSuffix("/\(name)"))
     }
 
-    @Test("returned path is one of the well-known search locations")
-    func returnedPathBelongsToSearchList() throws {
+    @Test
+    func `returned path is one of the well-known search locations`() throws {
         // GIVEN
         let name = "sh"
         let homeDirectory = fileManager.homeDirectoryForCurrentUser.path()
@@ -45,8 +45,8 @@ struct FileManagerPathForCLITests {
         #expect(expectedCandidates.contains(resolved))
     }
 
-    @Test("returns the first match when several search locations could resolve")
-    func prefersEarliestSearchLocation() throws {
+    @Test
+    func `returns the first match when several search locations could resolve`() throws {
         // GIVEN — `sh` is shipped at /bin/sh on every macOS install and /bin appears
         // first in the search order, so the function must return that path even if a
         // copy is also installed via Homebrew at /usr/local/bin or /opt/homebrew/bin.
@@ -61,8 +61,8 @@ struct FileManagerPathForCLITests {
         #expect(path == primary)
     }
 
-    @Test("returns nil when the CLI does not exist in any search location")
-    func returnsNilForMissingBinary() {
+    @Test
+    func `returns nil when the CLI does not exist in any search location`() {
         // GIVEN — a UUID-based name guarantees no real binary will ever match.
         let name = "executor-missing-\(UUID().uuidString)"
 
@@ -73,8 +73,8 @@ struct FileManagerPathForCLITests {
         #expect(path == nil)
     }
 
-    @Test("searchPathForCLI surfaces the resolved path for an existing binary")
-    func searchPathForCLIReturnsResolvedPath() throws {
+    @Test
+    func `searchPathForCLI surfaces the resolved path for an existing binary`() throws {
         // GIVEN
         let name = "ls"
 
@@ -86,8 +86,8 @@ struct FileManagerPathForCLITests {
         #expect(path.hasSuffix("/\(name)"))
     }
 
-    @Test("searchPathForCLI throws pathForCLINotFound when nothing matches")
-    func searchPathForCLIThrowsForMissingBinary() {
+    @Test
+    func `searchPathForCLI throws pathForCLINotFound when nothing matches`() {
         // GIVEN
         let name = "executor-missing-\(UUID().uuidString)"
 

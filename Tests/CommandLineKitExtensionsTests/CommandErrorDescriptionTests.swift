@@ -5,7 +5,7 @@ import Testing
 
 struct CommandErrorDescriptionTests {
     @Test
-    func given_non_zero_exit_with_stderr_when_interpolated_then_contains_status_and_stderr() {
+    func `given non zero exit with stderr when interpolated then contains status and stderr`() {
         let error: any Error = CommandError.nonZeroExit(
             CommandResult(exitCode: 1, stderr: Data("bad decrypt\n".utf8))
         )
@@ -14,14 +14,14 @@ struct CommandErrorDescriptionTests {
     }
 
     @Test
-    func given_non_zero_exit_without_stderr_when_interpolated_then_contains_status_only() {
+    func `given non zero exit without stderr when interpolated then contains status only`() {
         let error: any Error = CommandError.nonZeroExit(CommandResult(exitCode: 3))
 
         #expect("\(error)" == "Command exited with status 3")
     }
 
     @Test
-    func given_executable_not_found_when_interpolated_then_names_executable() {
+    func `given executable not found when interpolated then names executable`() {
         let error: any Error = CommandError.executableNotFound("openssl")
 
         #expect("\(error)" == "Executable 'openssl' not found.")
