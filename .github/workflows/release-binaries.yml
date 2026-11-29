@@ -14,7 +14,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    uses: amine2233/ci-shared/.github/workflows/release-binaries.yml@1.3.0
+    uses: amine2233/ci-shared/.github/workflows/release-binaries.yml@1.3.2
     with:
       binary-name: match
       release-runner: ubuntu-24.04
