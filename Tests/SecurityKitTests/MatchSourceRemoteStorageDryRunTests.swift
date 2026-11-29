@@ -5,7 +5,7 @@ import Testing
 
 struct MatchSourceRemoteStorageDryRunTests {
     @Test
-    func given_mixed_bucket_when_dry_run_certificates_then_matched_unmatched_partitioned() async throws {
+    func `given mixed bucket when dry run certificates then matched unmatched partitioned`() async throws {
         // GIVEN
         let storage = RemoteFilesStorageMock()
         storage.lsAsyncReturnValue = [
@@ -47,7 +47,7 @@ struct MatchSourceRemoteStorageDryRunTests {
     }
 
     @Test
-    func given_mixed_bucket_when_dry_run_profiles_then_matched_unmatched_partitioned() async throws {
+    func `given mixed bucket when dry run profiles then matched unmatched partitioned`() async throws {
         // GIVEN
         let storage = RemoteFilesStorageMock()
         storage.lsAsyncReturnValue = [
@@ -86,7 +86,7 @@ struct MatchSourceRemoteStorageDryRunTests {
     }
 
     @Test
-    func given_no_matches_when_dry_run_certificates_then_returns_empty_matched_without_throwing(
+    func `given no matches when dry run certificates then returns empty matched without throwing`(
     ) async throws {
         // GIVEN
         let storage = RemoteFilesStorageMock()
@@ -121,7 +121,7 @@ struct MatchSourceRemoteStorageDryRunTests {
     }
 
     @Test
-    func given_no_matches_when_dry_run_profiles_then_returns_empty_matched_without_throwing() async throws {
+    func `given no matches when dry run profiles then returns empty matched without throwing`() async throws {
         // GIVEN
         let storage = RemoteFilesStorageMock()
         storage.lsAsyncReturnValue = ["unrelated/key.txt"]
@@ -151,7 +151,7 @@ struct MatchSourceRemoteStorageDryRunTests {
     }
 
     @Test
-    func given_empty_bucket_when_dry_run_certificates_then_both_lists_empty() async throws {
+    func `given empty bucket when dry run certificates then both lists empty`() async throws {
         // GIVEN
         let storage = RemoteFilesStorageMock()
         storage.lsAsyncReturnValue = []
@@ -183,7 +183,7 @@ struct MatchSourceRemoteStorageDryRunTests {
     }
 
     @Test
-    func given_dry_run_then_pattern_returned_verbatim_for_diagnostics() async throws {
+    func `given dry run then pattern returned verbatim for diagnostics`() async throws {
         // GIVEN
         let storage = RemoteFilesStorageMock()
         storage.lsAsyncReturnValue = []

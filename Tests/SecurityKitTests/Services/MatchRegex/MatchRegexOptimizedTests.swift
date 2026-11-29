@@ -12,8 +12,8 @@ import Testing
 struct MatchRegexOptimizedProfilesTests {
     private let sut: any MatchRegex = MatchRegexFactory.make(regexType: .optimized)
 
-    @Test("given_each_format_when_profiles_then_returns_compileable_pattern")
-    func patternIsCompileableForEachFormat() throws {
+    @Test
+    func `given each format when profiles then returns compileable pattern`() throws {
         for format in ProvisioningProfileFormat.allCases {
             let pattern = sut.profiles(
                 type: .appstore,
@@ -45,10 +45,11 @@ struct MatchRegexOptimizedProfilesTests {
     ]
 
     @Test(
-        "optimized profiles pattern: matches direct child under <Type>/<AppName>/ for matching format",
         arguments: happyPathCases
     )
-    func happyPath(testCase: OptimizedProfileCase) {
+    func `optimized profiles pattern: matches direct child under <Type>/<AppName>/ for matching format`(
+        testCase: OptimizedProfileCase
+    ) {
         let pattern = sut.profiles(
             type: .appstore,
             appName: "MyApp",
@@ -87,10 +88,9 @@ struct MatchRegexOptimizedProfilesTests {
     ]
 
     @Test(
-        "optimized profiles pattern: rejects mismatched extension",
         arguments: mismatchCases
     )
-    func rejectsMismatchedExtension(testCase: OptimizedProfileCase) {
+    func `optimized profiles pattern: rejects mismatched extension`(testCase: OptimizedProfileCase) {
         let pattern = sut.profiles(
             type: .appstore,
             appName: "MyApp",
@@ -104,7 +104,6 @@ struct MatchRegexOptimizedProfilesTests {
     }
 
     @Test(
-        "optimized profiles pattern: rejects wrong type, wrong app, and nested children",
         arguments: [
             ("/match/Development/MyApp/abc.mobileprovision", false, "wrong type folder"),
             ("/match/AppStore/OtherApp/abc.mobileprovision", false, "wrong app name"),
@@ -115,7 +114,11 @@ struct MatchRegexOptimizedProfilesTests {
             )
         ]
     )
-    func rejectsWrongFolderStructure(path: String, expected: Bool, _ label: String) {
+    func `optimized profiles pattern: rejects wrong type, wrong app, and nested children`(
+        path: String,
+        expected: Bool,
+        _ label: String
+    ) {
         let pattern = sut.profiles(
             type: .appstore,
             appName: "MyApp",
@@ -126,10 +129,9 @@ struct MatchRegexOptimizedProfilesTests {
     }
 
     @Test(
-        "optimized profiles pattern: cert type appears verbatim in the layout",
         arguments: MatchCertType.allCases
     )
-    func patternEmbedsCertTypeRawValue(type: MatchCertType) {
+    func `optimized profiles pattern: cert type appears verbatim in the layout`(type: MatchCertType) {
         let pattern = sut.profiles(
             type: type,
             appName: "MyApp",
@@ -140,8 +142,8 @@ struct MatchRegexOptimizedProfilesTests {
         #expect(path.matches(regex: pattern))
     }
 
-    @Test("optimized profiles pattern: teamID is currently ignored by the optimized flavor")
-    func teamIDIsIgnored() {
+    @Test
+    func `optimized profiles pattern: teamID is currently ignored by the optimized flavor`() {
         // Pin current behavior: unlike the `teamIDPrefix` extension on MatchRegex,
         // `MatchRegexOptimized.profiles` does not interpolate `teamID` anywhere in
         // the pattern. A future change that starts honoring teamID will break this
@@ -163,8 +165,8 @@ struct MatchRegexOptimizedProfilesTests {
         #expect("OTHER_TEAM/AppStore/MyApp/abc.mobileprovision".matches(regex: withTeam))
     }
 
-    @Test("optimized profiles pattern: each ProvisioningProfileFormat produces a distinct pattern")
-    func formatChangesPattern() {
+    @Test
+    func `optimized profiles pattern: each ProvisioningProfileFormat produces a distinct pattern`() {
         let patternMobile = sut.profiles(
             type: .appstore,
             appName: "MyApp",
@@ -192,8 +194,8 @@ struct MatchRegexOptimizedProfilesTests {
 struct MatchRegexOptimizedCertsTests {
     private let sut: any MatchRegex = MatchRegexFactory.make(regexType: .optimized)
 
-    @Test("optimized certs pattern: ends with a properly closed extension group + `$` anchor")
-    func patternHasClosedGroup() {
+    @Test
+    func `optimized certs pattern: ends with a properly closed extension group + $ anchor`() {
         let pattern = sut.certs(
             type: .development,
             platforms: [.iOS],
@@ -218,10 +220,11 @@ struct MatchRegexOptimizedCertsTests {
     ]
 
     @Test(
-        "optimized certs pattern: NSRegularExpression compiles the emitted output",
         arguments: compileCases
     )
-    func patternCompiles(testCase: OptimizedCertsCase) throws {
+    func `optimized certs pattern: NSRegularExpression compiles the emitted output`(
+        testCase: OptimizedCertsCase
+    ) throws {
         let pattern = sut.certs(
             type: testCase.type,
             platforms: [.iOS],
@@ -289,10 +292,11 @@ struct MatchRegexOptimizedCertsTests {
     ]
 
     @Test(
-        "optimized certs pattern: matches the new <team>/certs/<Type>/<kind>.<ext> layout",
         arguments: matchCases
     )
-    func patternMatchesNewLayout(testCase: OptimizedCertsMatchCase) {
+    func `optimized certs pattern: matches the new <team>/certs/<Type>/<kind>.<ext> layout`(
+        testCase: OptimizedCertsMatchCase
+    ) {
         let pattern = sut.certs(
             type: testCase.type,
             platforms: testCase.platforms,
@@ -310,8 +314,8 @@ struct MatchRegexOptimizedCertsTests {
 
 @Suite("MatchRegexOptimized via factory")
 struct MatchRegexOptimizedFactoryTests {
-    @Test("given_optimized_when_make_then_returns_optimized_flavor")
-    func factoryReturnsOptimizedFlavor() {
+    @Test
+    func `given optimized when make then returns optimized flavor`() {
         // Differentiator: only the optimized flavor emits a profile pattern whose
         // file-extension group narrows to the requested formats. Default + fastlane allow
         // `(mobileprovision|provisionprofile)` regardless of the `formats` argument.

@@ -11,8 +11,8 @@ import Testing
 struct SecurityCommandDefaultTests {
     // MARK: - searchPathForCLI failure mode
 
-    @Test("given_missing_security_binary_when_runSecurity_then_throws_pathForCLINotFound")
-    func runSecurity_whenBinaryMissing_throwsPathForCLINotFound() async {
+    @Test
+    func `given missing security binary when run security then throws path for CLI not found`() async {
         // GIVEN
         let sut = SecurityCommandDefault(
             fileManager: FileManagerStub(),
@@ -31,8 +31,9 @@ struct SecurityCommandDefaultTests {
         }
     }
 
-    @Test("given_missing_security_binary_when_runSecurityReturnString_then_throws_pathForCLINotFound")
-    func runSecurityReturnString_whenBinaryMissing_throwsPathForCLINotFound() async {
+    @Test
+    func `given missing security binary when run security return string then throws path for CLI not found`(
+    ) async {
         // GIVEN
         let sut = SecurityCommandDefault(
             fileManager: FileManagerStub(),
@@ -51,8 +52,9 @@ struct SecurityCommandDefaultTests {
         }
     }
 
-    @Test("given_missing_security_binary_when_runSecurityReturnStrings_then_throws_pathForCLINotFound")
-    func runSecurityReturnStrings_whenBinaryMissing_throwsPathForCLINotFound() async {
+    @Test
+    func `given missing security binary when run security return strings then throws path for CLI not found`(
+    ) async {
         // GIVEN
         let sut = SecurityCommandDefault(
             fileManager: FileManagerStub(),
@@ -71,8 +73,8 @@ struct SecurityCommandDefaultTests {
         }
     }
 
-    @Test("given_stubbed_fileManager_when_runSecurity_then_searches_for_security_binary_by_name")
-    func runSecurity_searchesForSecurityByName() async {
+    @Test
+    func `given stubbed file manager when run security then searches for security binary by name`() async {
         // GIVEN — capture the exact name passed to pathForCLI so we lock the
         // contract: the wrapper resolves "security" specifically, not "/usr/bin/security"
         // or any hardcoded path.
@@ -88,10 +90,9 @@ struct SecurityCommandDefaultTests {
 
     // MARK: - Real `/usr/bin/security` integration
 
-    @Test(
-        "given_real_security_binary_when_runSecurityReturnString_list_keychains_then_returns_non_empty_output"
-    )
-    func runSecurityReturnString_listKeychains_returnsOutput() async throws {
+    @Test
+    func `given real security binary when run security return string list keychains then returns non empty output`(
+    ) async throws {
 #if !os(Linux)
         // GIVEN
         let sut = SecurityCommandDefault(verbose: false)
@@ -105,8 +106,8 @@ struct SecurityCommandDefaultTests {
 #endif
     }
 
-    @Test("given_real_security_binary_when_runSecurity_list_keychains_then_does_not_throw")
-    func runSecurity_listKeychains_doesNotThrow() async throws {
+    @Test
+    func `given real security binary when run security list keychains then does not throw`() async throws {
 #if !os(Linux)
         // GIVEN
         let sut = SecurityCommandDefault(verbose: false)
@@ -116,10 +117,9 @@ struct SecurityCommandDefaultTests {
 #endif
     }
 
-    @Test(
-        "given_real_security_binary_when_runSecurityReturnStrings_list_keychains_then_returns_non_empty_array"
-    )
-    func runSecurityReturnStrings_listKeychains_returnsArray() async throws {
+    @Test
+    func `given real security binary when run security return strings list keychains then returns non empty array`(
+    ) async throws {
 #if !os(Linux)
         // GIVEN
         let sut = SecurityCommandDefault(verbose: false)

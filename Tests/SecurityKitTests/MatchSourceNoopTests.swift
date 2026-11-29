@@ -7,8 +7,8 @@ import Testing
 struct MatchSourceNoopTests {
     private let directory: AbsolutePath = .temporary
 
-    @Test("given_fetch_certificates_when_called_then_throws_noopMatchSourceInvoked")
-    func fetchCertificatesThrows() async throws {
+    @Test
+    func `given fetch certificates when called then throws noop match source invoked`() async throws {
         let source = MatchSourceFactory.makeNoop()
 
         await #expect(throws: SecurityError.noopMatchSourceInvoked) {
@@ -22,8 +22,8 @@ struct MatchSourceNoopTests {
         }
     }
 
-    @Test("given_fetch_profiles_when_called_then_throws_noopMatchSourceInvoked")
-    func fetchProfilesThrows() async throws {
+    @Test
+    func `given fetch profiles when called then throws noop match source invoked`() async throws {
         let source = MatchSourceFactory.makeNoop()
 
         await #expect(throws: SecurityError.noopMatchSourceInvoked) {
@@ -36,8 +36,8 @@ struct MatchSourceNoopTests {
         }
     }
 
-    @Test("given_dry_run_certificates_when_called_then_throws_noopMatchSourceInvoked")
-    func dryRunCertificatesThrows() async throws {
+    @Test
+    func `given dry run certificates when called then throws noop match source invoked`() async throws {
         let source = MatchSourceFactory.makeNoop()
 
         await #expect(throws: SecurityError.noopMatchSourceInvoked) {
@@ -51,8 +51,8 @@ struct MatchSourceNoopTests {
         }
     }
 
-    @Test("given_dry_run_profiles_when_called_then_throws_noopMatchSourceInvoked")
-    func dryRunProfilesThrows() async throws {
+    @Test
+    func `given dry run profiles when called then throws noop match source invoked`() async throws {
         let source = MatchSourceFactory.makeNoop()
 
         await #expect(throws: SecurityError.noopMatchSourceInvoked) {
@@ -65,8 +65,8 @@ struct MatchSourceNoopTests {
         }
     }
 
-    @Test("given_factory_makeNoop_when_called_then_returns_noop_implementation")
-    func factoryReturnsNoop() async throws {
+    @Test
+    func `given factory make noop when called then returns noop implementation`() async throws {
         let source = MatchSourceFactory.makeNoop()
 
         await #expect(throws: SecurityError.noopMatchSourceInvoked) {

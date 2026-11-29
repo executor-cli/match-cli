@@ -39,8 +39,8 @@ import Testing
 struct MatchRegexDefaultProfilesTests {
     private let sut: any MatchRegex = MatchRegexFactory.make(regexType: .default)
 
-    @Test("given_appstore_when_profiles_then_returns_compileable_pattern")
-    func patternIsCompileable() throws {
+    @Test
+    func `given appstore when profiles then returns compileable pattern`() throws {
         let pattern = sut.profiles(
             type: .appstore,
             appName: "MyApp",
@@ -51,7 +51,6 @@ struct MatchRegexDefaultProfilesTests {
     }
 
     @Test(
-        "default profiles pattern: positive and negative path matching (teamID: nil)",
         arguments: [
             // (path, expected, label)
             (
@@ -80,7 +79,10 @@ struct MatchRegexDefaultProfilesTests {
             )
         ]
     )
-    func realProfilesMatching(path: String, expected: Bool) {
+    func `default profiles pattern: positive and negative path matching (teamID: nil)`(
+        path: String,
+        expected: Bool
+    ) {
         let pattern = sut.profiles(
             type: .appstore,
             appName: "markpages",
@@ -91,7 +93,6 @@ struct MatchRegexDefaultProfilesTests {
     }
 
     @Test(
-        "default profiles pattern: positive and negative path matching (teamID: nil)",
         arguments: [
             // (path, expected, label)
             ("TEAM123/AppStore/MyApp/abc.mobileprovision", true, "mobileprovision under <Type>/<AppName>/"),
@@ -117,7 +118,7 @@ struct MatchRegexDefaultProfilesTests {
             ("/match/Development/MyApp/abc.mobileprovision", false, "wrong type folder")
         ]
     )
-    func profilesMatching(path: String, expected: Bool, _ label: String) {
+    func `profiles matching`(path: String, expected: Bool, _ label: String) {
         let pattern = sut.profiles(
             type: .appstore,
             appName: "MyApp",
@@ -128,10 +129,9 @@ struct MatchRegexDefaultProfilesTests {
     }
 
     @Test(
-        "default profiles pattern: cert type appears verbatim in the layout",
         arguments: MatchCertType.allCases
     )
-    func profilesPatternEmbedsCertTypeRawValue(type: MatchCertType) {
+    func `default profiles pattern: cert type appears verbatim in the layout`(type: MatchCertType) {
         let pattern = sut.profiles(
             type: type,
             appName: "MyApp",
@@ -156,8 +156,8 @@ struct DefaultCertCase: Sendable {
 struct MatchRegexDefaultCertsTests {
     private let sut: any MatchRegex = MatchRegexFactory.make(regexType: .default)
 
-    @Test("given_certs_pattern_when_compiled_then_valid_regex")
-    func patternIsCompileable() throws {
+    @Test
+    func `given certs pattern when compiled then valid regex`() throws {
         let pattern = sut.certs(
             type: .development,
             platforms: [.iOS],
@@ -228,10 +228,11 @@ struct MatchRegexDefaultCertsTests {
     /// while `.appstore` allows distribution kinds (extended with `mac_*_distribution` when a Mac
     /// platform is requested).
     @Test(
-        "default certs pattern: matrix of cert type × candidate path (teamID: nil)",
         arguments: realCases
     )
-    func realCertsMatching(testCase: DefaultCertCase) {
+    func `default certs pattern: matrix of cert type × candidate path (teamID: nil)`(
+        testCase: DefaultCertCase
+    ) {
         let pattern = sut.certs(
             type: testCase.type,
             platforms: testCase.platforms,
@@ -323,10 +324,9 @@ struct MatchRegexDefaultCertsTests {
     ]
 
     @Test(
-        "default certs pattern: matrix of cert type × candidate path (teamID: nil)",
         arguments: matrixCases
     )
-    func certsMatching(testCase: DefaultCertCase) {
+    func `certs matching`(testCase: DefaultCertCase) {
         let pattern = sut.certs(
             type: testCase.type,
             platforms: testCase.platforms,

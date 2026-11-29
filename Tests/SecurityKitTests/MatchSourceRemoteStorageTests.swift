@@ -5,7 +5,7 @@ import Testing
 
 struct MatchSourceRemoteStorageTests {
     @Test
-    func given_matching_cert_files_when_fetch_certificates_then_returns_local_paths() async throws {
+    func `given matching cert files when fetch certificates then returns local paths`() async throws {
         // GIVEN
         let storage = RemoteFilesStorageMock()
         storage.lsAsyncReturnValue = [
@@ -49,7 +49,7 @@ struct MatchSourceRemoteStorageTests {
     }
 
     @Test
-    func given_matching_profile_files_when_fetch_profiles_then_returns_local_paths() async throws {
+    func `given matching profile files when fetch profiles then returns local paths`() async throws {
         // GIVEN
         let storage = RemoteFilesStorageMock()
         storage.lsAsyncReturnValue = [
@@ -92,7 +92,7 @@ struct MatchSourceRemoteStorageTests {
     }
 
     @Test
-    func given_no_matching_profile_files_when_fetch_profiles_then_throws_emptyFile() async throws {
+    func `given no matching profile files when fetch profiles then throws empty file`() async throws {
         // GIVEN
         let storage = RemoteFilesStorageMock()
         storage.lsAsyncReturnValue = ["unrelated/key.txt"]

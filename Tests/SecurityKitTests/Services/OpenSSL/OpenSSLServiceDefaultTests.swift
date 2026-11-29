@@ -13,8 +13,8 @@ struct OpenSSLServiceDefaultTests {
         verbose: false
     )
 
-    @Test("given_cer_fixture_when_extract_common_name_then_returns_subject_cn")
-    func extractCommonNameFromCer() async throws {
+    @Test
+    func `given cer fixture when extract common name then returns subject cn`() async throws {
 #if !os(Linux)
         // GIVEN
         let fixture = try makeCerFixture(commonName: "OpenSSL Service Default CN - Cer")
@@ -28,8 +28,8 @@ struct OpenSSLServiceDefaultTests {
 #endif
     }
 
-    @Test("given_p12_fixture_when_extract_common_name_then_returns_subject_cn")
-    func extractCommonNameFromP12() async throws {
+    @Test
+    func `given p 12 fixture when extract common name then returns subject cn`() async throws {
 #if !os(Linux)
         // GIVEN
         let fixture = try makeP12Fixture(
@@ -46,8 +46,8 @@ struct OpenSSLServiceDefaultTests {
 #endif
     }
 
-    @Test("given_arbitrary_file_when_encrypt_then_decrypt_then_roundtrip_preserves_bytes")
-    func encryptDecryptRoundtrip() async throws {
+    @Test
+    func `given arbitrary file when encrypt then decrypt then roundtrip preserves bytes`() async throws {
 #if !os(Linux)
         // GIVEN
         let directory = FileManager.default.temporaryDirectory
@@ -82,8 +82,8 @@ struct OpenSSLServiceDefaultTests {
 
     // MARK: - Argument-assembly unit tests (mock-backed, run on every platform)
 
-    @Test("encryptFile assembles aes-256-cbc pbkdf2 args, writes via .backup, then swaps back")
-    func encryptFile_passesExpectedArgumentsToOpenSSL() async throws {
+    @Test
+    func `encryptFile assembles aes-256-cbc pbkdf2 args, writes via .backup, then swaps back`() async throws {
 #if !os(Linux)
         // GIVEN
         let directory = FileManager.default.temporaryDirectory
@@ -136,8 +136,8 @@ struct OpenSSLServiceDefaultTests {
 #endif
     }
 
-    @Test("decryptFile stages ciphertext under .backup and assembles aes-256-cbc decrypt args")
-    func decryptFile_passesExpectedArgumentsToOpenSSL() async throws {
+    @Test
+    func `decryptFile stages ciphertext under .backup and assembles aes-256-cbc decrypt args`() async throws {
 #if !os(Linux)
         // GIVEN
         let directory = FileManager.default.temporaryDirectory
@@ -193,8 +193,8 @@ struct OpenSSLServiceDefaultTests {
 
     // MARK: - isEncrypted(at:)
 
-    @Test("given_file_just_encrypted_when_isEncrypted_then_returns_true")
-    func isEncrypted_afterEncrypt_returnsTrue() async throws {
+    @Test
+    func `given file just encrypted when is encrypted then returns true`() async throws {
 #if !os(Linux)
         // GIVEN
         let directory = FileManager.default.temporaryDirectory
@@ -212,8 +212,8 @@ struct OpenSSLServiceDefaultTests {
 #endif
     }
 
-    @Test("given_plaintext_file_when_isEncrypted_then_returns_false")
-    func isEncrypted_plaintext_returnsFalse() throws {
+    @Test
+    func `given plaintext file when is encrypted then returns false`() throws {
 #if !os(Linux)
         // GIVEN
         let directory = FileManager.default.temporaryDirectory
@@ -230,8 +230,8 @@ struct OpenSSLServiceDefaultTests {
 #endif
     }
 
-    @Test("given_file_shorter_than_header_when_isEncrypted_then_returns_false")
-    func isEncrypted_shortFile_returnsFalse() throws {
+    @Test
+    func `given file shorter than header when is encrypted then returns false`() throws {
 #if !os(Linux)
         // GIVEN
         let directory = FileManager.default.temporaryDirectory
@@ -248,8 +248,8 @@ struct OpenSSLServiceDefaultTests {
 #endif
     }
 
-    @Test("given_missing_file_when_isEncrypted_then_returns_false")
-    func isEncrypted_missingFile_returnsFalse() throws {
+    @Test
+    func `given missing file when is encrypted then returns false`() throws {
 #if !os(Linux)
         // GIVEN
         let path = try AbsolutePath(
@@ -261,8 +261,8 @@ struct OpenSSLServiceDefaultTests {
 #endif
     }
 
-    @Test("given_file_after_encrypt_then_decrypt_when_isEncrypted_then_returns_false")
-    func isEncrypted_afterRoundtrip_returnsFalse() async throws {
+    @Test
+    func `given file after encrypt then decrypt when is encrypted then returns false`() async throws {
 #if !os(Linux)
         // GIVEN
         let directory = FileManager.default.temporaryDirectory
@@ -282,8 +282,8 @@ struct OpenSSLServiceDefaultTests {
 #endif
     }
 
-    @Test("extractCommonName(fromCer:) forwards the propagated error when openssl fails")
-    func extractCommonNameFromCer_whenOpenSSLThrows_propagatesError() async throws {
+    @Test
+    func `extractCommonName(fromCer:) forwards the propagated error when openssl fails`() async throws {
         // GIVEN
         let openSSLCommand = OpenSSLCommandMock()
         openSSLCommand.runOpenSSLUsingThrowableError = SecurityError.canNotReadNameFromPEM
@@ -300,8 +300,8 @@ struct OpenSSLServiceDefaultTests {
         }
     }
 
-    @Test("extractCommonName(fromP12:) forwards the propagated error when openssl fails")
-    func extractCommonNameFromP12_whenOpenSSLThrows_propagatesError() async throws {
+    @Test
+    func `extractCommonName(fromP12:) forwards the propagated error when openssl fails`() async throws {
         // GIVEN
         let openSSLCommand = OpenSSLCommandMock()
         openSSLCommand.runOpenSSLUsingThrowableError = SecurityError.canNotReadNameFromPEM

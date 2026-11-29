@@ -12,8 +12,8 @@ import Testing
 struct KeychainServicesDefaultTests {
     // MARK: - Pure functions
 
-    @Test("given_name_when_keychainPath_then_appends_keychain_db_suffix_to_keychainsDirectory")
-    func keychainPath_appendsExpectedSuffix() throws {
+    @Test
+    func `given name when keychain path then appends keychain db suffix to keychains directory`() throws {
         // GIVEN
         let directory = try AbsolutePath(validating: "/tmp/keychains-fixture")
         let sut = makeSUT(keychainsDirectory: directory)
@@ -25,8 +25,8 @@ struct KeychainServicesDefaultTests {
         #expect(path.pathString == "/tmp/keychains-fixture/Build.keychain-db")
     }
 
-    @Test("given_lowercase_login_when_isDefaultKeychain_then_returns_true")
-    func isDefaultKeychain_lowercaseLogin_returnsTrue() throws {
+    @Test
+    func `given lowercase login when is default keychain then returns true`() throws {
         // GIVEN
         let sut = makeSUT()
 
@@ -35,8 +35,8 @@ struct KeychainServicesDefaultTests {
         #expect(try sut.isDefaultKeychain(name: "login"))
     }
 
-    @Test("given_mixed_case_login_when_isDefaultKeychain_then_returns_true")
-    func isDefaultKeychain_mixedCaseLogin_returnsTrue() throws {
+    @Test
+    func `given mixed case login when is default keychain then returns true`() throws {
         // GIVEN
         let sut = makeSUT()
 
@@ -45,8 +45,8 @@ struct KeychainServicesDefaultTests {
         #expect(try sut.isDefaultKeychain(name: "LOGIN"))
     }
 
-    @Test("given_non_login_name_when_isDefaultKeychain_then_returns_false")
-    func isDefaultKeychain_otherName_returnsFalse() throws {
+    @Test
+    func `given non login name when is default keychain then returns false`() throws {
         // GIVEN
         let sut = makeSUT()
 
@@ -55,8 +55,8 @@ struct KeychainServicesDefaultTests {
         #expect(try sut.isDefaultKeychain(name: "loginx") == false)
     }
 
-    @Test("given_fileManager_reports_existence_when_exists_then_returns_value_for_keychain_db_path")
-    func exists_delegatesToFileManagerWithKeychainDBPath() throws {
+    @Test
+    func `given file manager reports existence when exists then returns value for keychain db path`() throws {
         // GIVEN
         let fileManager = FileManagerStub()
         let directory = try AbsolutePath(validating: "/tmp/keychains-fixture")
@@ -75,8 +75,9 @@ struct KeychainServicesDefaultTests {
 
     // MARK: - createKeychain
 
-    @Test("given_name_and_password_when_createKeychain_then_returns_keychain_path_and_passes_expected_args")
-    func createKeychain_returnsExpectedPathAndArgs() async throws {
+    @Test
+    func `given name and password when create keychain then returns keychain path and passes expected args`(
+    ) async throws {
         // GIVEN
         let command = SecurityCommandMock()
         command.runSecurityReturnStringUsingReturnValue = "ok"
@@ -98,8 +99,8 @@ struct KeychainServicesDefaultTests {
 
     // MARK: - unlockKeychain / staysUnlockKeychain / lockKeychain
 
-    @Test("given_name_and_password_when_unlockKeychain_then_passes_unlock_args")
-    func unlockKeychain_passesExpectedArgs() async throws {
+    @Test
+    func `given name and password when unlock keychain then passes unlock args`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let directory = try AbsolutePath(validating: "/tmp/keychains-fixture")
@@ -116,8 +117,8 @@ struct KeychainServicesDefaultTests {
         ])
     }
 
-    @Test("given_timeout_when_staysUnlockKeychain_then_passes_set_keychain_settings_args")
-    func staysUnlockKeychain_passesExpectedArgs() async throws {
+    @Test
+    func `given timeout when stays unlock keychain then passes set keychain settings args`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let directory = try AbsolutePath(validating: "/tmp/keychains-fixture")
@@ -134,8 +135,8 @@ struct KeychainServicesDefaultTests {
         ])
     }
 
-    @Test("given_name_when_lockKeychain_then_passes_lock_keychain_args")
-    func lockKeychain_passesExpectedArgs() async throws {
+    @Test
+    func `given name when lock keychain then passes lock keychain args`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let directory = try AbsolutePath(validating: "/tmp/keychains-fixture")
@@ -153,8 +154,8 @@ struct KeychainServicesDefaultTests {
 
     // MARK: - deleteKeychain login-keychain guard
 
-    @Test("given_login_keychain_when_deleteKeychain_then_throws_cannotDeleteDefaultKeychain")
-    func deleteKeychain_loginName_throwsCannotDeleteDefaultKeychain() async {
+    @Test
+    func `given login keychain when delete keychain then throws cannot delete default keychain`() async {
         // GIVEN — safety-critical: deleting the login keychain wipes user credentials.
         let command = SecurityCommandMock()
         let sut = makeSUT(securityCommand: command)
@@ -173,8 +174,8 @@ struct KeychainServicesDefaultTests {
         #expect(command.runSecurityReturnStringUsingCallsCount == 0)
     }
 
-    @Test("given_non_login_keychain_when_deleteKeychain_then_passes_delete_keychain_args")
-    func deleteKeychain_nonLogin_passesExpectedArgs() async throws {
+    @Test
+    func `given non login keychain when delete keychain then passes delete keychain args`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let directory = try AbsolutePath(validating: "/tmp/keychains-fixture")
@@ -192,8 +193,9 @@ struct KeychainServicesDefaultTests {
 
     // MARK: - setDefaultKeychain / setSearchList
 
-    @Test("given_name_and_domain_when_setDefaultKeychain_then_passes_default_keychain_set_args")
-    func setDefaultKeychain_passesExpectedArgs() async throws {
+    @Test
+    func `given name and domain when set default keychain then passes default keychain set args`(
+    ) async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let directory = try AbsolutePath(validating: "/tmp/keychains-fixture")
@@ -210,8 +212,8 @@ struct KeychainServicesDefaultTests {
         ])
     }
 
-    @Test("given_paths_when_setSearchList_then_passes_list_keychains_with_paths")
-    func setSearchList_passesExpectedArgs() async throws {
+    @Test
+    func `given paths when set search list then passes list keychains with paths`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let sut = makeSUT(securityCommand: command)
@@ -235,8 +237,8 @@ struct KeychainServicesDefaultTests {
 
     // MARK: - setKeyPartitionList
 
-    @Test("given_list_when_setKeyPartitionList_then_passes_set_key_partition_list_args")
-    func setKeyPartitionList_passesExpectedArgs() async throws {
+    @Test
+    func `given list when set key partition list then passes set key partition list args`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let directory = try AbsolutePath(validating: "/tmp/keychains-fixture")
@@ -259,8 +261,9 @@ struct KeychainServicesDefaultTests {
         ])
     }
 
-    @Test("given_apple_tools_when_setKeyPartitionListForAppleTools_then_forwards_apple_partition_list")
-    func setKeyPartitionListForAppleTools_forwardsAppleList() async throws {
+    @Test
+    func `given apple tools when set key partition list for apple tools then forwards apple partition list`(
+    ) async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let directory = try AbsolutePath(validating: "/tmp/keychains-fixture")
@@ -282,8 +285,8 @@ struct KeychainServicesDefaultTests {
 
     // MARK: - importCertificate / importP12
 
-    @Test("given_empty_applications_when_importCertificate_then_emits_dash_A_flag")
-    func importCertificate_emptyApplications_emitsDashA() async throws {
+    @Test
+    func `given empty applications when import certificate then emits dash A flag`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let sut = makeSUT(securityCommand: command)
@@ -301,8 +304,8 @@ struct KeychainServicesDefaultTests {
         ])
     }
 
-    @Test("given_application_list_when_importCertificate_then_emits_dash_T_per_application")
-    func importCertificate_withApplications_emitsDashTPerEntry() async throws {
+    @Test
+    func `given application list when import certificate then emits dash T per application`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let sut = makeSUT(securityCommand: command)
@@ -326,8 +329,8 @@ struct KeychainServicesDefaultTests {
         ])
     }
 
-    @Test("given_empty_applications_when_importP12_then_emits_dash_A_flag_and_p12_password")
-    func importP12_emptyApplications_emitsDashAAndP12Password() async throws {
+    @Test
+    func `given empty applications when import P 12 then emits dash A flag and p 12 password`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let sut = makeSUT(securityCommand: command)
@@ -346,8 +349,8 @@ struct KeychainServicesDefaultTests {
         ])
     }
 
-    @Test("given_application_list_when_importP12_then_emits_dash_T_per_application")
-    func importP12_withApplications_emitsDashTPerEntry() async throws {
+    @Test
+    func `given application list when import P 12 then emits dash T per application`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let sut = makeSUT(securityCommand: command)
@@ -373,8 +376,8 @@ struct KeychainServicesDefaultTests {
 
     // MARK: - findCertificate (error-swallowing)
 
-    @Test("given_security_succeeds_when_findCertificate_then_returns_true")
-    func findCertificate_onSuccess_returnsTrue() async throws {
+    @Test
+    func `given security succeeds when find certificate then returns true`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let sut = makeSUT(securityCommand: command)
@@ -392,8 +395,8 @@ struct KeychainServicesDefaultTests {
         ])
     }
 
-    @Test("given_security_throws_when_findCertificate_then_returns_false")
-    func findCertificate_onError_returnsFalse() async throws {
+    @Test
+    func `given security throws when find certificate then returns false`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         command.runSecurityUsingThrowableError = StubError.notFound
@@ -409,8 +412,8 @@ struct KeychainServicesDefaultTests {
 
     // MARK: - checkKeychainUnlocked (error-swallowing)
 
-    @Test("given_add_find_delete_succeed_when_checkKeychainUnlocked_then_returns_true")
-    func checkKeychainUnlocked_onSuccess_returnsTrue() async throws {
+    @Test
+    func `given add find delete succeed when check keychain unlocked then returns true`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let sut = makeSUT(securityCommand: command)
@@ -427,8 +430,8 @@ struct KeychainServicesDefaultTests {
         #expect(command.runSecurityUsingReceivedInvocations[2].first == "delete-generic-password")
     }
 
-    @Test("given_security_throws_when_checkKeychainUnlocked_then_returns_false")
-    func checkKeychainUnlocked_onError_returnsFalse() async throws {
+    @Test
+    func `given security throws when check keychain unlocked then returns false`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         command.runSecurityUsingThrowableError = StubError.notFound
@@ -443,8 +446,9 @@ struct KeychainServicesDefaultTests {
 
     // MARK: - deleteCertificateAndIdentity
 
-    @Test("given_delete_identity_throws_when_deleteCertificateAndIdentity_then_still_runs_delete_certificate")
-    func deleteCertificateAndIdentity_runsBothCommandsEvenOnFirstFailure() async throws {
+    @Test
+    func `given delete identity throws when delete certificate and identity then still runs delete certificate`(
+    ) async throws {
         // GIVEN — first call (delete-identity) throws, second (delete-certificate) succeeds.
         // The wrapper is documented as idempotent: either may have nothing to delete.
         let command = SecurityCommandMock()
@@ -469,8 +473,9 @@ struct KeychainServicesDefaultTests {
 
     // MARK: - listKeychain / defaultKeychain / listKeychains / listCertificates
 
-    @Test("given_nil_specifiedKeychains_when_listKeychain_then_passes_list_keychains_with_domain")
-    func listKeychain_noSpecified_passesDomainOnly() async throws {
+    @Test
+    func `given nil specified keychains when list keychain then passes list keychains with domain`(
+    ) async throws {
         // GIVEN
         let command = SecurityCommandMock()
         command.runSecurityReturnStringsUsingReturnValue = ["\"/tmp/login.keychain-db\""]
@@ -487,8 +492,8 @@ struct KeychainServicesDefaultTests {
         ])
     }
 
-    @Test("given_specifiedKeychains_when_listKeychain_then_appends_dash_s_per_keychain_path")
-    func listKeychain_withSpecified_appendsDashSPerKeychain() async throws {
+    @Test
+    func `given specified keychains when list keychain then appends dash s per keychain path`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         let directory = try AbsolutePath(validating: "/tmp/keychains-fixture")
@@ -510,10 +515,9 @@ struct KeychainServicesDefaultTests {
         ])
     }
 
-    @Test(
-        "given_security_output_with_leading_whitespace_and_quotes_when_listKeychain_then_strips_both"
-    )
-    func listKeychain_stripsLeadingWhitespaceAndSurroundingQuotes() async throws {
+    @Test
+    func `given security output with leading whitespace and quotes when list keychain then strips both`(
+    ) async throws {
         // GIVEN — reproduces the exact line shape `security list-keychains -d user` prints:
         // four leading spaces, the path wrapped in double quotes. The mix-and-match below
         // exercises every variation a real CLI invocation can produce on the same call.
@@ -544,8 +548,9 @@ struct KeychainServicesDefaultTests {
         ])
     }
 
-    @Test("given_security_returns_quoted_path_when_defaultKeychain_then_returns_unquoted_AbsolutePath")
-    func defaultKeychain_parsesAndUnquotesOutput() async throws {
+    @Test
+    func `given security returns quoted path when default keychain then returns unquoted absolute path`(
+    ) async throws {
         // GIVEN
         let command = SecurityCommandMock()
         command.runSecurityReturnStringUsingReturnValue = "    \"/tmp/login.keychain-db\"\n"
@@ -566,8 +571,8 @@ struct KeychainServicesDefaultTests {
         ])
     }
 
-    @Test("given_domain_when_listKeychains_then_passes_list_keychains_with_domain")
-    func listKeychains_passesExpectedArgs() async throws {
+    @Test
+    func `given domain when list keychains then passes list keychains with domain`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         command.runSecurityReturnStringsUsingReturnValue = ["a", "b"]
@@ -584,8 +589,8 @@ struct KeychainServicesDefaultTests {
         ])
     }
 
-    @Test("given_security_output_when_listCertificates_then_delegates_to_identitiesUseCase")
-    func listCertificates_delegatesToIdentitiesUseCase() async throws {
+    @Test
+    func `given security output when list certificates then delegates to identities use case`() async throws {
         // GIVEN
         let command = SecurityCommandMock()
         command.runSecurityReturnStringUsingReturnValue = "raw find-identity output"

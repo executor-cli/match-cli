@@ -6,7 +6,7 @@ import Testing
 @Suite("MatchInstallPrinter")
 struct MatchInstallPrinterTests {
     @Test
-    func given_empty_install_when_report_then_prints_none_sections() throws {
+    func `given empty install when report then prints none sections`() throws {
         // GIVEN
         let profiles = MatchInstalledProfiles(installed: [], replaced: [])
         let certificates = try MatchInstalledCertificates(
@@ -39,7 +39,7 @@ struct MatchInstallPrinterTests {
     }
 
     @Test
-    func given_single_profile_and_cert_installed_when_report_then_uses_singular_artefact_label() throws {
+    func `given single profile and cert installed when report then uses singular artefact label`() throws {
         // GIVEN
         let profiles = try MatchInstalledProfiles(
             installed: [AbsolutePath(validating: "/var/profiles/match_AppStore_app.mobileprovision")],
@@ -69,7 +69,7 @@ struct MatchInstallPrinterTests {
     }
 
     @Test
-    func given_replaced_and_skipped_lists_when_report_then_renders_both_subsections() throws {
+    func `given replaced and skipped lists when report then renders both subsections`() throws {
         // GIVEN
         let profiles = try MatchInstalledProfiles(
             installed: [AbsolutePath(validating: "/var/profiles/new.mobileprovision")],
@@ -99,7 +99,7 @@ struct MatchInstallPrinterTests {
     }
 
     @Test
-    func given_keychain_contents_when_report_then_formats_identities_like_find_identity_output() throws {
+    func `given keychain contents when report then formats identities like find identity output`() throws {
         // GIVEN
         let profiles = MatchInstalledProfiles(installed: [], replaced: [])
         let certificates = try MatchInstalledCertificates(
@@ -158,7 +158,7 @@ struct MatchInstallPrinterTests {
     }
 
     @Test
-    func given_one_identity_when_report_then_uses_singular_identity_label() throws {
+    func `given one identity when report then uses singular identity label`() throws {
         // GIVEN
         let profiles = MatchInstalledProfiles(installed: [], replaced: [])
         let certificates = try MatchInstalledCertificates(
@@ -184,7 +184,7 @@ struct MatchInstallPrinterTests {
     }
 
     @Test
-    func given_snapshot_failed_flag_when_report_then_emits_failure_marker() throws {
+    func `given snapshot failed flag when report then emits failure marker`() throws {
         // GIVEN
         let profiles = MatchInstalledProfiles(installed: [], replaced: [])
         let certificates = try MatchInstalledCertificates(
@@ -211,7 +211,7 @@ struct MatchInstallPrinterTests {
     }
 
     @Test
-    func given_identity_list_when_format_then_matches_find_identity_line_shape() {
+    func `given identity list when format then matches find identity line shape`() {
         // GIVEN
         let identity = Identity(index: 3, hash: "DEADBEEF", name: "Test Identity")
 
