@@ -25,6 +25,9 @@ match encrypt | decrypt | push
 
 Run `match help <subcommand>` for the options.
 
+- [docs/usage.md](docs/usage.md) — options, env vars, install steps, bucket layout, encryption format
+- [docs/fastlane-match-comparison.md](docs/fastlane-match-comparison.md) — differences with fastlane match and the alignment plan
+
 ## Library
 
 The `SecurityKit` library product (keychain, OpenSSL, codesign, match services) is what executor's
