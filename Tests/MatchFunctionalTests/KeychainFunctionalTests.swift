@@ -6,7 +6,7 @@ import Testing
 
 /// Uses the real `/usr/bin/security` on keychains created in a temp folder, so the login
 /// keychain and the default keychain are never touched.
-@Suite("Keychain and certificate install with the real security binary", .serialized)
+@Suite("Keychain and certificate install with the real security binary", .serialized, .timeLimit(.minutes(2)))
 final class KeychainFunctionalTests {
     private let keychains: TemporaryDirectory
     private let workspace: TemporaryDirectory
@@ -30,13 +30,13 @@ final class KeychainFunctionalTests {
     }
 
     @Test
-    func `given a new keychain when locked and unlocked then its state follows`() async throws {
+    func `given a locked keychain when unlocked then it is unlocked`() async throws {
         try await withTemporaryKeychain { name in
             #expect(keychainService.exists(name: name))
 
+            // Never probe a locked keychain: on a runner with a GUI session it opens an unlock dialog and
+            // hangs.
             try await keychainService.lockKeychain(name: name)
-            #expect(try await !keychainService.checkKeychainUnlocked(name: name))
-
             try await keychainService.unlockKeychain(name: name, using: keychainPassword)
             #expect(try await keychainService.checkKeychainUnlocked(name: name))
         }
