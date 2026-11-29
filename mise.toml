@@ -8,7 +8,7 @@
 # runners ship no Swift) as well as macOS.
 swift = "6.4.3"
 # Formatter and linters (format, check_code, check_documentation, lint).
-"github:executor-cli/assay-cli" = "1.1.3"
+"github:executor-cli/assay-cli" = "1.1.6"
 
 [env]
 INSTALL_DIR = "{{ env.HOME }}/.local/bin"
@@ -54,6 +54,43 @@ description = "Run only the functional tests (real openssl/security binaries and
 run = "swift test --filter MatchFunctionalTests"
 
 # --- Tasks consumed by amine2233/ci-shared (keep these names stable) ---
+[tasks.release]
+description = "Run semantic-release. Use --dry-run to preview without publishing."
+tools = { "github:executor-cli/executor" = "0.28.5" }
+usage = '''
+flag "-d --dry-run" help="Preview the release without publishing (no tag, no commit, no GitHub Release)"
+flag "--write-change-log" help="Enable writing a changelog"
+flag "--skip-ci/--no-skip-ci" help="Skip CI (default: --skip-ci)" default="true"
+flag "--verbose" help="Enable verbose mode"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+dry_run_opt=""
+if [[ "${usage_dry_run:-}" == "true" ]]; then
+    dry_run_opt="--dry-run"
+fi
+
+enable_changelog_opt=""
+if [[ "${usage_write_change_log:-}" == "true" ]]; then
+    enable_changelog_opt="--write-change-log"
+fi
+
+enable_verbose_opt=""
+if [[ "${usage_verbose:-}" == "true" ]]; then
+    enable_verbose_opt="--verbose"
+fi
+
+skip_ci_opt="--skip-ci"
+if [[ "${usage_skip_ci:-}" == "false" ]]; then
+    skip_ci_opt="--no-skip-ci"
+fi
+
+executor release package $dry_run_opt $enable_changelog_opt $enable_verbose_opt $skip_ci_opt --current-directory .
+'''
+
+# --- Tasks consumed by amine2233/ci-shared (keep these names stable) ---
 
 [tasks.format]
 description = "Format the code (assay)"
@@ -80,7 +117,7 @@ if [[ "$before" != "$(git diff)" ]]; then
     echo "❌ formatting changed files — commit the result of 'mise run format'" >&2
     exit 1
 fi
-# Explicit configs: the assay release tarballs up to 1.1.4 lack the bundled ymls (Bundle.module crash).
+# Explicit configs: without --config-file assay (up to 1.1.6) ignores its built-in config and lints with SwiftLint defaults.
 assay linter code ./Sources --reporter console --config-file .swiftlint.yml
 assay linter code ./Sources --reporter console --config-file .swiftlint-missingdoc.yml
 '''
