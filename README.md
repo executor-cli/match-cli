@@ -44,6 +44,7 @@ The `SecurityKit` library product (keychain, OpenSSL, codesign, match services) 
 mise install
 mise run build
 mise run test
+mise run test-functional        # real openssl/security + the built `match`, local folder instead of S3
 mise run lint
 mise run check_match_s3_fetch   # manual end-to-end check (needs AWS_* + ENCRYPTION_SECRET + P12_PASSWORD)
 ```
