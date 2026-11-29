@@ -49,6 +49,11 @@ cp "$BIN_DIR/match" ".build/dist/$BIN_NAME"
 description = "Run the test suite (cross-platform)"
 run = "swift test"
 
+[tasks.test-functional]
+description = "Run only the functional tests (real openssl/security binaries and the built match executable, no S3)"
+run = "swift test --filter MatchFunctionalTests"
+
+# --- Tasks consumed by amine2233/ci-shared (keep these names stable) ---
 [tasks.release]
 description = "Run semantic-release. Use --dry-run to preview without publishing."
 tools = { "github:executor-cli/executor" = "0.28.5" }

@@ -62,6 +62,17 @@ let package = Package(
                 )
             ]
         ),
+        .testTarget(
+            name: "MatchFunctionalTests",
+            dependencies: [
+                .target(name: "SecurityKit"),
+                .target(name: "match"),
+                .product(name: "CommandLineKit", package: "swift-command-line-kit"),
+                .product(name: "LoggingKitWrapper", package: "swift-logger-kit"),
+                .product(name: "Path", package: "Path"),
+                .product(name: "RemoteFilesStorage", package: "swift-remote-files-storage")
+            ]
+        ),
         .target(
             name: "ExecutorCore",
             dependencies: [.product(name: "Path", package: "Path")],
