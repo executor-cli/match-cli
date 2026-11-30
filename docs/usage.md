@@ -27,7 +27,7 @@ match push <file>                                          # upload a file to S3
 | `--platform` | `iOS`, `iPadOS`, `tvOS`, `watchOS`, `visionOS`, `macOS`, `macCatalyst` (repeatable) | `iOS`, `macOS` |
 | `--certificate` | `cer`, `p12` (repeatable) | both |
 | `--team-id` | Apple team ID | none |
-| `--keychain` | keychain name; omitted = current default keychain | `login.keychain` |
+| `--keychain` | keychain name; omitted = current default keychain | current default keychain |
 | `--keychain-password` | | `KEYCHAIN_PASSWORD` |
 | `--p12-password` | password of the stored `.p12` | `P12_PASSWORD` |
 | `--directory` | where files are downloaded/decrypted | temp dir |
@@ -51,8 +51,10 @@ S3-only options (`remote-storage`): `--endpoint`, `--access-key-id`, `--secret-k
 ## What `match install remote-storage` does
 
 1. Resolve `KEYCHAIN_PASSWORD` and `P12_PASSWORD`. Fail before any side effect if missing.
-2. Prepare the keychain (`--keychain`, default `login.keychain`):
-   - the default keychain is used as-is;
+2. Prepare the keychain:
+   - without `--keychain`, the default keychain is used as-is: nothing is created, deleted or made
+     default;
+   - `--keychain login` (the default keychain) is used as-is;
    - any other existing keychain is removed from the search list and deleted, then recreated,
      kept unlocked for 1 h, set as default, unlocked, and added to the user search list.
 3. List every key in the bucket, keep the ones matching the certificate regex for `--type`,
@@ -65,7 +67,8 @@ S3-only options (`remote-storage`): `--endpoint`, `--access-key-id`, `--secret-k
    move them into `~/Library/Developer/Xcode/UserData/Provisioning Profiles/` (same file name as in
    the bucket; an existing file is replaced).
 6. Print a report (installed/replaced profiles, imported certificates, keychain identities).
-7. Set the key partition list again and make the keychain the default one.
+7. With `--keychain`, set the key partition list again and make the keychain the default one.
+   Without it, this step is skipped.
 
 `apple-developer-api` replaces steps 3 and 5 with an App Store Connect export of the existing
 certificates and profiles of `<bundle-id>`; nothing is encrypted in that path.
