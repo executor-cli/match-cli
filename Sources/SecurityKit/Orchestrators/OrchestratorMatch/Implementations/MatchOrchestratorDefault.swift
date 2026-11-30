@@ -53,21 +53,26 @@ struct MatchOrchestratorDefault: OrchestratorMatch {
         let resolvedKeychainPw = try resolveKeychainPassword(keychainArgs: keychainArgs)
         let resolvedP12Password = try resolveP12Password(keychainArgs: keychainArgs)
 
-        let keychainName = keychainArgs.keychain ?? "login.keychain"
-
-        logger.info(for: Self.self, message: "Start creating keychain")
-        // `directory` is the `--directory` flag — the destination for fetched
-        // certs/profiles (defaults to NSTemporaryDirectory()). It must NOT be
-        // used as the keychain folder: `createKeychain` writes the file under
-        // `keychainsDirectory` (the factory's `.currentWorkingDirectory`
-        // default), so passing a different folder to `addKeychain` registers
-        // the search-list entry at a path the file does not exist at.
-        try await createKeychainIfNeeded(
-            keychainName,
-            password: resolvedKeychainPw,
-            logger: logger,
-            folder: nil
-        )
+        if let keychainName = keychainArgs.keychain {
+            logger.info(for: Self.self, message: "Start creating keychain")
+            // `directory` is the `--directory` flag — the destination for fetched
+            // certs/profiles (defaults to NSTemporaryDirectory()). It must NOT be
+            // used as the keychain folder: `createKeychain` writes the file under
+            // `~/Library/Keychains` (the factory's `.keychainsDirectory` default),
+            // so passing a different folder to `addKeychain` registers the
+            // search-list entry at a path the file does not exist at.
+            try await createKeychainIfNeeded(
+                keychainName,
+                password: resolvedKeychainPw,
+                logger: logger,
+                folder: nil
+            )
+        } else {
+            logger.info(
+                for: Self.self,
+                message: "No --keychain given — skipping keychain preparation, using the default keychain as-is"
+            )
+        }
 
         logger.info(for: Self.self, message: "Start installing certificates")
         let certsReport = try await matchService.installCertificates(
@@ -90,6 +95,14 @@ struct MatchOrchestratorDefault: OrchestratorMatch {
         )
 
         await printReports(certsReport: certsReport, profilesReport: profilesReport)
+
+        guard let keychainName = keychainArgs.keychain else {
+            logger.info(
+                for: Self.self,
+                message: "No --keychain given — skipping keychain setup, using the default keychain as-is"
+            )
+            return
+        }
 
         logger.info(for: Self.self, message: "Start setup keychain")
         try await setupKeychain(keychainName, password: resolvedKeychainPw)
