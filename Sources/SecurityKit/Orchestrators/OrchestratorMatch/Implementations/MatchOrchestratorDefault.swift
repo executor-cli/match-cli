@@ -1,3 +1,5 @@
+import ExecutorCore
+import Foundation
 import LoggingKitWrapper
 import Path
 
@@ -8,6 +10,7 @@ struct MatchOrchestratorDefault: OrchestratorMatch {
     private let openSSLService: any OpenSSLService
     private let matchService: any MatchServices
     private let keychainService: any KeychainServices
+    private let fileManager: any FileManagerProtocol
 
     init(
         source: any MatchSource,
@@ -15,7 +18,8 @@ struct MatchOrchestratorDefault: OrchestratorMatch {
         matchDryRunPrinter: any MatchDryRunPrinter,
         openSSLService: any OpenSSLService,
         matchService: any MatchServices,
-        keychainService: any KeychainServices
+        keychainService: any KeychainServices,
+        fileManager: any FileManagerProtocol = FileManager.default
     ) {
         self.source = source
         self.logger = logger
@@ -23,6 +27,7 @@ struct MatchOrchestratorDefault: OrchestratorMatch {
         self.openSSLService = openSSLService
         self.matchService = matchService
         self.keychainService = keychainService
+        self.fileManager = fileManager
     }
 
     func runInstall(
@@ -69,11 +74,14 @@ struct MatchOrchestratorDefault: OrchestratorMatch {
             folder: nil
         )
 
+        let workingDirectory = try makeInstallWorkingDirectory(in: directory)
+        defer { removeInstallWorkingDirectory(workingDirectory) }
+
         logger.info(for: Self.self, message: "Start installing certificates")
         let certsReport = try await matchService.installCertificates(
             appName: appName,
             type: shared.type,
-            directory: directory,
+            directory: workingDirectory,
             keychain: keychainArgs.keychain,
             keychainPassword: resolvedKeychainPw,
             p12Password: resolvedP12Password,
@@ -85,7 +93,7 @@ struct MatchOrchestratorDefault: OrchestratorMatch {
         let profilesReport = try await matchService.installProfiles(
             appName,
             type: shared.type,
-            directory: directory,
+            directory: workingDirectory,
             formats: profileFormats
         )
 
@@ -96,6 +104,44 @@ struct MatchOrchestratorDefault: OrchestratorMatch {
     }
 
     // MARK: - Private steps
+
+    private func makeInstallWorkingDirectory(in directory: AbsolutePath) throws -> AbsolutePath {
+        let workingDirectory = directory.appending(component: UUID().uuidString)
+        logger.debug(
+            for: Self.self,
+            message: "[match-install] creating working directory: \(workingDirectory.pathString)"
+        )
+        try fileManager.createDirectory(
+            atPath: workingDirectory.pathString,
+            withIntermediateDirectories: true,
+            attributes: [.posixPermissions: 0o700]
+        )
+        logger.debug(
+            for: Self.self,
+            message: "[match-install] created working directory: \(workingDirectory.pathString)"
+        )
+        return workingDirectory
+    }
+
+    /// Swallows its own failure so a leftover folder never masks the install's outcome.
+    private func removeInstallWorkingDirectory(_ workingDirectory: AbsolutePath) {
+        logger.debug(
+            for: Self.self,
+            message: "[match-install] removing working directory: \(workingDirectory.pathString)"
+        )
+        do {
+            try fileManager.removeItem(atPath: workingDirectory.pathString)
+            logger.debug(
+                for: Self.self,
+                message: "[match-install] removed working directory: \(workingDirectory.pathString)"
+            )
+        } catch {
+            logger.error(
+                for: Self.self,
+                message: "[match-install] failed to remove working directory \(workingDirectory.pathString): \(error.localizedDescription)"
+            )
+        }
+    }
 
     private func setupKeychain(_ name: String, password: String) async throws {
         logger.info(for: Self.self, message: "Set keychain partition")
