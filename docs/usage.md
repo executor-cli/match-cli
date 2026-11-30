@@ -30,7 +30,7 @@ match push <file>                                          # upload a file to S3
 | `--keychain` | keychain name; omitted = current default keychain | `login.keychain` |
 | `--keychain-password` | | `KEYCHAIN_PASSWORD` |
 | `--p12-password` | password of the stored `.p12` | `P12_PASSWORD` |
-| `--directory` | where files are downloaded/decrypted | temp dir |
+| `--directory` | where files are downloaded/decrypted; a real install uses a private per-run subfolder, removed at the end even on failure; `--dry-run` leaves the files here | temp dir |
 | `--dry-run` | download + decrypt + list, install nothing | off |
 | `--verbose` | debug logs for each step | off |
 
@@ -56,8 +56,9 @@ S3-only options (`remote-storage`): `--endpoint`, `--access-key-id`, `--secret-k
    - any other existing keychain is removed from the search list and deleted, then recreated,
      kept unlocked for 1 h, set as default, unlocked, and added to the user search list.
 3. List every key in the bucket, keep the ones matching the certificate regex for `--type`,
-   `--platform` and `--certificate`, download them into `--directory` and decrypt each with
-   `ENCRYPTION_SECRET`.
+   `--platform` and `--certificate`, download them into a private per-run subfolder of
+   `--directory` (mode `0700`) and decrypt each with `ENCRYPTION_SECRET`. `--dry-run` downloads
+   into `--directory` itself and leaves the files there.
 4. Import `.cer` files first, then `.p12` files (with `P12_PASSWORD`), into the keychain, granting
    access to `codesign`/`security`. When a named keychain received a `.p12`, apply the Apple
    partition list so `codesign` does not prompt.
@@ -66,6 +67,8 @@ S3-only options (`remote-storage`): `--endpoint`, `--access-key-id`, `--secret-k
    the bucket; an existing file is replaced).
 6. Print a report (installed/replaced profiles, imported certificates, keychain identities).
 7. Set the key partition list again and make the keychain the default one.
+8. Delete the per-run subfolder and everything fetched into it. This also runs when an earlier
+   step fails; `--directory` itself and anything else in it are never touched.
 
 `apple-developer-api` replaces steps 3 and 5 with an App Store Connect export of the existing
 certificates and profiles of `<bundle-id>`; nothing is encrypted in that path.

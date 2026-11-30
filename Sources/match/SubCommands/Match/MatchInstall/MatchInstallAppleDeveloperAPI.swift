@@ -16,7 +16,8 @@ struct MatchInstallAppleDeveloperAPI: AsyncParsableCommand {
 
     @Option(
         help: """
-        The archive path. With --dry-run, fetched certificates and profiles are left here for inspection.
+        The archive path. A real install fetches into a private per-run subfolder here and deletes \
+        that subfolder when done. With --dry-run, fetched certificates and profiles are left here for inspection.
         """,
         completion: .directory
     )
