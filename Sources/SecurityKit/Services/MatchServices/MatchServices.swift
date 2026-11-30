@@ -24,5 +24,13 @@ public protocol MatchServices: Sendable {
         formats: Set<CertificateFormat>
     ) async throws -> MatchInstalledCertificates
 
+    func profilesToDelete() throws -> [AbsolutePath]
+
     func deleteProfiles() throws
+}
+
+extension MatchServices {
+    public func profilesToDelete() throws -> [AbsolutePath] {
+        []
+    }
 }

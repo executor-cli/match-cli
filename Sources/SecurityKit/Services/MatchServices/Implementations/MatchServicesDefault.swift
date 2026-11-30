@@ -10,6 +10,7 @@ struct MatchServicesDefault: MatchServices, Sendable {
     private let verbose: Bool
     private let fileManager: FileManagerProtocol
     private let logger: any LoggerWrapper
+    let profilesDirectory: AbsolutePath
 
     init(
         keychainService: any KeychainServices,
@@ -17,7 +18,8 @@ struct MatchServicesDefault: MatchServices, Sendable {
         openSSL: any OpenSSLService,
         fileManager: FileManagerProtocol,
         logger: any LoggerWrapper,
-        verbose: Bool
+        verbose: Bool,
+        profilesDirectory: AbsolutePath = .xcodeProfilesDirectory
     ) {
         self.keychainService = keychainService
         self.matchSource = matchSource
@@ -25,6 +27,7 @@ struct MatchServicesDefault: MatchServices, Sendable {
         self.verbose = verbose
         self.fileManager = fileManager
         self.logger = logger
+        self.profilesDirectory = profilesDirectory
     }
 
     func installProfiles(
@@ -84,22 +87,36 @@ struct MatchServicesDefault: MatchServices, Sendable {
         return MatchInstalledProfiles(installed: installed, replaced: replaced)
     }
 
-    func deleteProfiles() throws {
-        let profiles: AbsolutePath = .xcodeProfilesDirectory
+    func profilesToDelete() throws -> [AbsolutePath] {
+        logger.debug(
+            for: Self.self,
+            message: "[match-delete-profiles] listing \(profilesDirectory.pathString)"
+        )
+        guard fileManager.fileExists(atPath: profilesDirectory.pathString) else {
+            logger.debug(
+                for: Self.self,
+                message: "[match-delete-profiles] \(profilesDirectory.pathString) does not exist"
+            )
+            return []
+        }
+
         let files = try fileManager.contentsOfDirectory(
-            at: profiles.path,
+            at: profilesDirectory.path,
             includingPropertiesForKeys: nil,
             options: []
         )
+        .map { profilesDirectory.appending(component: $0.lastPathComponent) }
+        .sorted { $0.pathString < $1.pathString }
+        logger.debug(for: Self.self, message: "[match-delete-profiles] listed \(files.count) file(s)")
+        return files
+    }
 
-        logger.debug(for: Self.self, message: "Removing profiles...")
-
-        for file in files {
-            logger.debug(for: Self.self, message: "removing \(file.lastPathComponent)")
-            try fileManager.removeItem(at: file)
+    func deleteProfiles() throws {
+        for file in try profilesToDelete() {
+            logger.debug(for: Self.self, message: "[match-delete-profiles] removing \(file.pathString)")
+            try fileManager.removeItem(atPath: file.pathString)
+            logger.debug(for: Self.self, message: "[match-delete-profiles] removed \(file.pathString)")
         }
-
-        logger.debug(for: Self.self, message: "Removed all profiles...")
     }
 
     func installCertificates(

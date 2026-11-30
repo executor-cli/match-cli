@@ -11,7 +11,7 @@ match install  remote-storage      <bundle-id> [options]   # certs + profiles fr
 match install  apple-developer-api <bundle-id> [options]   # certs + profiles from App Store Connect
 match certs    remote-storage|apple-developer-api ...      # certificates only
 match profiles remote-storage|apple-developer-api ...      # profiles only
-match delete-profiles                                      # wipe installed profiles
+match delete-profiles [--dry-run]                          # wipe installed profiles (--dry-run lists them)
 match keychain create|unlock|lock|delete|import|find|list-certs
 match encrypt <file> | decrypt <file>                      # ENCRYPTION_SECRET
 match push <file>                                          # upload a file to S3 as-is
