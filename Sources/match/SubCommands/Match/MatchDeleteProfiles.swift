@@ -1,5 +1,6 @@
 import ArgumentParser
 import LoggingKitWrapper
+import Path
 import SecurityKit
 
 /// `match delete-profiles` — wipe every installed provisioning profile from the user
@@ -26,11 +27,6 @@ struct MatchDeleteProfiles: AsyncParsableCommand {
             verbose: verbose
         )
 
-        if dryRun {
-            print("Dry-run: no profiles were deleted.")
-            return
-        }
-
         let keychainService = SecurityKitFactory.makeKeychainServices(
             logger: logger,
             verbose: verbose
@@ -51,6 +47,18 @@ struct MatchDeleteProfiles: AsyncParsableCommand {
             verbose: verbose,
             openSSL: openSSL
         )
+
+        let profiles = try matchService.profilesToDelete()
+        guard !profiles.isEmpty else {
+            print("Nothing to delete in \(AbsolutePath.xcodeProfilesDirectory.pathString).")
+            return
+        }
+
+        if dryRun {
+            profiles.forEach { print($0.pathString) }
+            print("Dry-run: no profiles were deleted.")
+            return
+        }
 
         try matchService.deleteProfiles()
     }
