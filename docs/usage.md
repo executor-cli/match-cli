@@ -73,6 +73,8 @@ certificates and profiles of `<bundle-id>`; nothing is encrypted in that path.
 ## Bucket layout (`--system-type`)
 
 `<anything>` is any key prefix (for example a team ID folder).
+With `--team-id`, only keys under a folder named exactly that team ID (at the root or after any
+prefix) are matched.
 
 | System type | Certificates | Profiles |
 |---|---|---|
