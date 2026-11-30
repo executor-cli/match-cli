@@ -14,7 +14,7 @@ to `fastlane match --readonly` in intent, but it cannot read a bucket written by
 
 | # | fastlane `match <type>` | this `match install remote-storage` | Status |
 |---|---|---|---|
-| 1 | Download the storage (git clone, or S3 objects under `<prefix><team_id>/`) into a temp dir | List the **whole** bucket, filter keys by regex, download matches | Different (no team scoping unless the regex hits it) |
+| 1 | Download the storage (git clone, or S3 objects under `<prefix><team_id>/`) into a temp dir | List the **whole** bucket, filter keys by regex, download matches | Different (`--team-id` limits matches to keys under a `<team_id>/` folder) |
 | 2 | Decrypt every `*.{cer,p12,mobileprovision,provisionprofile}`; wrong password = abort | Decrypt each downloaded file; a failing decrypt is **logged and ignored** | Gap — install continues with ciphertext |
 | 3 | Log in to the portal (API key), check app IDs exist (skipped with `readonly`) | — | Missing |
 | 4 | Find the cert for `type`; missing → create it (or fail in `readonly`); expired → fail or renew (`renew_expired_certs`) | Take whatever cert files match the regex; no validity check | Missing creation/expiry check |
@@ -58,8 +58,8 @@ These stop a bucket written by fastlane from being used by this tool (and vice v
 3. **`.p12` password.** fastlane `.p12` files carry no password; this tool always passes `-P
    $P12_PASSWORD` to `security import`. Needs a check with a real fastlane bucket (an empty
    `P12_PASSWORD` may work).
-4. **Team scoping.** fastlane keys are `<s3_object_prefix><team_id>/certs/...`; here the team ID is
-   ignored by every regex (`teamIDPrefix` exists but is unused), so several teams in one bucket mix.
+4. **Team scoping.** fastlane keys are `<s3_object_prefix><team_id>/certs/...`; here `--team-id`
+   limits matches to keys under a `<team_id>/` folder. Without it, several teams in one bucket mix.
 
 ## Other issues found while comparing
 

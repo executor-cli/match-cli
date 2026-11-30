@@ -340,6 +340,67 @@ struct MatchRegexDefaultCertsTests {
     }
 }
 
+// MARK: - MatchRegexDefault — teamID scoping
+
+@Suite("MatchRegexDefault teamID scoping")
+struct MatchRegexDefaultTeamIDTests {
+    private let sut: any MatchRegex = MatchRegexFactory.make(regexType: .default)
+
+    @Test
+    func `default patterns with a teamID match only that team's keys`() {
+        let teamACerts = [
+            "TEAM_A/certs/distribution/distribution.cer",
+            "some/prefix/TEAM_A/certs/distribution/distribution.p12"
+        ]
+        let otherCerts = [
+            "TEAM_B/certs/distribution/distribution.cer",
+            "TEAM_AB/certs/distribution/distribution.cer",
+            "XTEAM_A/certs/distribution/distribution.cer"
+        ]
+        let teamAProfiles = [
+            "TEAM_A/profiles/AppStore/MyApp/abc.mobileprovision",
+            "some/prefix/TEAM_A/profiles/AppStore/MyApp/abc.provisionprofile"
+        ]
+        let otherProfiles = [
+            "TEAM_B/profiles/AppStore/MyApp/abc.mobileprovision",
+            "TEAM_AB/profiles/AppStore/MyApp/abc.mobileprovision",
+            "XTEAM_A/profiles/AppStore/MyApp/abc.mobileprovision"
+        ]
+
+        let scopedCerts = sut.certs(type: .appstore, platforms: [.iOS], teamID: "TEAM_A", formats: [.cer])
+        let unscopedCerts = sut.certs(type: .appstore, platforms: [.iOS], teamID: nil, formats: [.cer])
+        let scopedProfiles = sut.profiles(
+            type: .appstore,
+            appName: "MyApp",
+            teamID: "TEAM_A",
+            formats: [.mobileProvision]
+        )
+        let unscopedProfiles = sut.profiles(
+            type: .appstore,
+            appName: "MyApp",
+            teamID: nil,
+            formats: [.mobileProvision]
+        )
+
+        for key in teamACerts {
+            #expect(key.matches(regex: scopedCerts), "\(key)")
+            #expect(key.matches(regex: unscopedCerts), "\(key)")
+        }
+        for key in otherCerts {
+            #expect(!key.matches(regex: scopedCerts), "\(key)")
+            #expect(key.matches(regex: unscopedCerts), "\(key)")
+        }
+        for key in teamAProfiles {
+            #expect(key.matches(regex: scopedProfiles), "\(key)")
+            #expect(key.matches(regex: unscopedProfiles), "\(key)")
+        }
+        for key in otherProfiles {
+            #expect(!key.matches(regex: scopedProfiles), "\(key)")
+            #expect(key.matches(regex: unscopedProfiles), "\(key)")
+        }
+    }
+}
+
 // MARK: - Test helpers
 
 extension String {

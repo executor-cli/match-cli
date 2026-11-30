@@ -111,6 +111,45 @@ struct MatchRegexFastlaneCertsTests {
     }
 }
 
+// MARK: - MatchRegexFastlane — teamID scoping
+
+@Suite("MatchRegexFastlane teamID scoping")
+struct MatchRegexFastlaneTeamIDTests {
+    private let sut: any MatchRegex = MatchRegexFactory.make(regexType: .fastlane)
+
+    @Test
+    func `fastlane patterns with a teamID match only that team's keys`() {
+        let teamACert = "TEAM_A/certs/distribution/cert.cer"
+        let teamBCert = "TEAM_B/certs/distribution/cert.cer"
+        let teamAProfile = "TEAM_A/profiles/AppStore/AppStore_MyApp.mobileprovision"
+        let teamBProfile = "TEAM_B/profiles/AppStore/AppStore_MyApp.mobileprovision"
+
+        let scopedCerts = sut.certs(type: .appstore, platforms: [.iOS], teamID: "TEAM_A", formats: [.cer])
+        let unscopedCerts = sut.certs(type: .appstore, platforms: [.iOS], teamID: nil, formats: [.cer])
+        let scopedProfiles = sut.profiles(
+            type: .appstore,
+            appName: "MyApp",
+            teamID: "TEAM_A",
+            formats: [.mobileProvision]
+        )
+        let unscopedProfiles = sut.profiles(
+            type: .appstore,
+            appName: "MyApp",
+            teamID: nil,
+            formats: [.mobileProvision]
+        )
+
+        #expect(teamACert.matches(regex: scopedCerts))
+        #expect(!teamBCert.matches(regex: scopedCerts))
+        #expect(teamACert.matches(regex: unscopedCerts))
+        #expect(teamBCert.matches(regex: unscopedCerts))
+        #expect(teamAProfile.matches(regex: scopedProfiles))
+        #expect(!teamBProfile.matches(regex: scopedProfiles))
+        #expect(teamAProfile.matches(regex: unscopedProfiles))
+        #expect(teamBProfile.matches(regex: unscopedProfiles))
+    }
+}
+
 // MARK: - teamID prefix
 
 @Suite("MatchRegex teamID prefix")
@@ -264,7 +303,7 @@ struct MatchRegexParityTests {
 @Suite("MatchRegex edge cases (regex metacharacters in app name)")
 struct MatchRegexEdgeCaseTests {
     // Documents the current "no escaping" behavior: regex metacharacters in
-    // `appName` (and `teamID`) are interpolated raw into the pattern. Callers
+    // `appName` are interpolated raw into the pattern (`teamID` is escaped). Callers
     // are responsible for sanitizing names. These tests pin the behavior so a
     // future escape fix is intentional (it will break these assertions and we'll
     // know to update them) instead of accidental.
@@ -321,9 +360,7 @@ struct MatchRegexEdgeCaseTests {
     }
 
     @Test
-    func `dots in teamID are treated as regex any-char and over-match`() {
-        // Same caveat as appName: a `teamID` with a `.` over-matches. Worth
-        // pinning because team IDs sometimes carry punctuation in practice.
+    func `dots in teamID are matched literally`() {
         let pattern = MatchRegexFactory.make(regexType: .default)
             .profiles(
                 type: .appstore,
@@ -334,10 +371,7 @@ struct MatchRegexEdgeCaseTests {
         let trueMatch = "T.A.M/AppStore/MyApp/abc.mobileprovision"
         let bogusMatch = "TXAXM/AppStore/MyApp/abc.mobileprovision"
         #expect(trueMatch.matches(regex: pattern))
-        #expect(
-            bogusMatch.matches(regex: pattern),
-            "dot in teamID is currently NOT escaped — bogus team prefix matches"
-        )
+        #expect(!bogusMatch.matches(regex: pattern))
     }
 }
 
