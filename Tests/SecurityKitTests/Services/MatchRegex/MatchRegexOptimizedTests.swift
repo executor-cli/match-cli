@@ -143,11 +143,7 @@ struct MatchRegexOptimizedProfilesTests {
     }
 
     @Test
-    func `optimized profiles pattern: teamID is currently ignored by the optimized flavor`() {
-        // Pin current behavior: unlike the `teamIDPrefix` extension on MatchRegex,
-        // `MatchRegexOptimized.profiles` does not interpolate `teamID` anywhere in
-        // the pattern. A future change that starts honoring teamID will break this
-        // assertion intentionally.
+    func `optimized profiles pattern: teamID scopes the pattern to that team`() {
         let withoutTeam = sut.profiles(
             type: .appstore,
             appName: "MyApp",
@@ -160,9 +156,8 @@ struct MatchRegexOptimizedProfilesTests {
             teamID: "TEAM123",
             formats: [.mobileProvision]
         )
-        #expect(withoutTeam == withTeam)
-        // And a path under a foreign team still matches — proving the prefix is unscoped.
-        #expect("OTHER_TEAM/AppStore/MyApp/abc.mobileprovision".matches(regex: withTeam))
+        #expect(withoutTeam != withTeam)
+        #expect(!"OTHER_TEAM/AppStore/MyApp/abc.mobileprovision".matches(regex: withTeam))
     }
 
     @Test
@@ -307,6 +302,45 @@ struct MatchRegexOptimizedCertsTests {
             testCase.path.matches(regex: pattern) == testCase.expected,
             "type=\(testCase.type.rawValue) path=\(testCase.path)"
         )
+    }
+}
+
+// MARK: - MatchRegexOptimized — teamID scoping
+
+@Suite("MatchRegexOptimized teamID scoping")
+struct MatchRegexOptimizedTeamIDTests {
+    private let sut: any MatchRegex = MatchRegexFactory.make(regexType: .optimized)
+
+    @Test
+    func `optimized patterns with a teamID match only that team's keys`() {
+        let teamACert = "TEAM_A/certs/AppStore/distribution.cer"
+        let teamBCert = "TEAM_B/certs/AppStore/distribution.cer"
+        let teamAProfile = "TEAM_A/AppStore/MyApp/abc.mobileprovision"
+        let teamBProfile = "TEAM_B/AppStore/MyApp/abc.mobileprovision"
+
+        let scopedCerts = sut.certs(type: .appstore, platforms: [.iOS], teamID: "TEAM_A", formats: [.cer])
+        let unscopedCerts = sut.certs(type: .appstore, platforms: [.iOS], teamID: nil, formats: [.cer])
+        let scopedProfiles = sut.profiles(
+            type: .appstore,
+            appName: "MyApp",
+            teamID: "TEAM_A",
+            formats: [.mobileProvision]
+        )
+        let unscopedProfiles = sut.profiles(
+            type: .appstore,
+            appName: "MyApp",
+            teamID: nil,
+            formats: [.mobileProvision]
+        )
+
+        #expect(teamACert.matches(regex: scopedCerts))
+        #expect(!teamBCert.matches(regex: scopedCerts))
+        #expect(teamACert.matches(regex: unscopedCerts))
+        #expect(teamBCert.matches(regex: unscopedCerts))
+        #expect(teamAProfile.matches(regex: scopedProfiles))
+        #expect(!teamBProfile.matches(regex: scopedProfiles))
+        #expect(teamAProfile.matches(regex: unscopedProfiles))
+        #expect(teamBProfile.matches(regex: unscopedProfiles))
     }
 }
 
