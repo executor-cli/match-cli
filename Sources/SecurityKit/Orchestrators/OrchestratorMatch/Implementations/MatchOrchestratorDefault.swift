@@ -1,3 +1,4 @@
+import Foundation
 import LoggingKitWrapper
 import Path
 
@@ -50,7 +51,7 @@ struct MatchOrchestratorDefault: OrchestratorMatch {
             return
         }
 
-        let resolvedKeychainPw = try resolveKeychainPassword(keychainArgs: keychainArgs)
+        let resolvedKeychainPw = try Self.resolveKeychainPassword(keychainArgs: keychainArgs)
         let resolvedP12Password = try resolveP12Password(keychainArgs: keychainArgs)
 
         let keychainName = keychainArgs.keychain ?? "login.keychain"
@@ -111,11 +112,15 @@ struct MatchOrchestratorDefault: OrchestratorMatch {
         )
     }
 
-    private func resolveKeychainPassword(keychainArgs: OrchestratorMatchParameters) throws -> String {
+    static func resolveKeychainPassword(
+        keychainArgs: OrchestratorMatchParameters,
+        environment: [String: String] = ProcessInfo.processInfo.environment
+    ) throws -> String {
         // Pre-validate everything BEFORE any side effects so failure modes are clean
         // and the filesystem isn't left half-baked.
         guard let password = keychainArgs.keychainPassword
-            ?? SecurityEnvironmentVariables.keychainPassword else {
+            ?? environment["KEYCHAIN_PASSWORD"]
+            ?? environment["KEY_PASSWORD"] else {
             throw SecurityFailure.noMatchPassword()
         }
 

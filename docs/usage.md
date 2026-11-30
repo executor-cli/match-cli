@@ -28,7 +28,7 @@ match push <file>                                          # upload a file to S3
 | `--certificate` | `cer`, `p12` (repeatable) | both |
 | `--team-id` | Apple team ID | none |
 | `--keychain` | keychain name; omitted = current default keychain | `login.keychain` |
-| `--keychain-password` | | `KEYCHAIN_PASSWORD` |
+| `--keychain-password` | | `KEYCHAIN_PASSWORD`, then `KEY_PASSWORD` |
 | `--p12-password` | password of the stored `.p12` | `P12_PASSWORD` |
 | `--directory` | where files are downloaded/decrypted | temp dir |
 | `--dry-run` | download + decrypt + list, install nothing | off |
@@ -43,14 +43,14 @@ S3-only options (`remote-storage`): `--endpoint`, `--access-key-id`, `--secret-k
 |---|---|
 | `AWS_S3_ENDPOINT`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET_NAME`, `AWS_REGION`, `AWS_S3_CLIENT_TIMEOUT` | S3 connection |
 | `ENCRYPTION_SECRET` | decrypt files fetched from S3, `match encrypt/decrypt` |
-| `KEYCHAIN_PASSWORD` | create/unlock the target keychain |
+| `KEYCHAIN_PASSWORD` | create/unlock the target keychain (falls back to `KEY_PASSWORD`) |
 | `P12_PASSWORD` | import `.p12` files |
 | `APP_STORE_CONNECT_API_KEY_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_KEY_ID`, `APP_STORE_CONNECT_API_KEY_KEY` (+ `APP_STORE_CONNECT_API_KEY_IS_KEY_CONTENT_BASE64`) | App Store Connect API (`apple-developer-api`) |
 | `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_PRIVATE_KEY` | legacy fallbacks of the above |
 
 ## What `match install remote-storage` does
 
-1. Resolve `KEYCHAIN_PASSWORD` and `P12_PASSWORD`. Fail before any side effect if missing.
+1. Resolve the keychain password (`KEYCHAIN_PASSWORD` or `KEY_PASSWORD`) and `P12_PASSWORD`. Fail before any side effect if missing.
 2. Prepare the keychain (`--keychain`, default `login.keychain`):
    - the default keychain is used as-is;
    - any other existing keychain is removed from the search list and deleted, then recreated,
